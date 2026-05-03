@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etu Clinic Signup</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f4f6f8;
+}
+
+/* Logo */
+.logo {
+    position: absolute;
+    top: 30px;
+    left: 40px;
+    font-size: 18px;
+    font-weight: 600;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 460px;
+    padding: 20px;
+}
+
+/* Card */
+.card {
+    background: #fff;
+    padding: 32px;
+    border-radius: 10px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+}
+
+/* Title */
+.title {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Google */
+.google-btn {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+    background: white;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.google-btn:hover {
+    background: #f9fafb;
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    margin: 18px 0;
+    color: #9ca3af;
+    font-size: 13px;
+}
+
+.divider::before,
+.divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
+}
+
+.divider span {
+    margin: 0 10px;
+}
+
+/* Grid */
+.row {
+    display: flex;
+    gap: 10px;
+}
+
+/* Inputs */
+.input-group {
+    margin-bottom: 14px;
+    flex: 1;
+}
+
+label {
+    font-size: 13px;
+    margin-bottom: 5px;
+    display: block;
+    color: #374151;
+}
+
+input {
+    width: 100%;
+    padding: 11px;
+    border-radius: 6px;
+    border: 1px solid #d1d5db;
+    font-size: 14px;
+}
+
+input:focus {
+    outline: none;
+    border-color: #4f46e5;
+}
+
+/* Button */
+.btn {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(90deg, #4f46e5, #4338ca);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    margin-top: 10px;
+    cursor: pointer;
+}
+
+.btn:hover {
+    opacity: 0.95;
+}
+
+/* Footer */
+.footer {
+    text-align: center;
+    margin-top: 14px;
+    font-size: 13px;
+}
+
+.footer a {
+    color: #374151;
+    text-decoration: none;
+}
+
+.footer a:hover {
+    text-decoration: underline;
+}
+
+/* Legal */
+.legal {
+    margin-top: 12px;
+    font-size: 11px;
+    color: #9ca3af;
+    text-align: center;
+}
+
+/* Mobile */
+@media (max-width: 480px) {
+    .row {
+        flex-direction: column;
+    }
+
+    .card {
+        padding: 24px;
+    }
+
+    .logo {
+        left: 20px;
+        top: 20px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="logo">Etu Clinic</div>
+
+<div class="container">
+    <div class="card">
+        <div class="title">Create your account</div>
+
+        <button class="google-btn">Sign up with Google</button>
+
+        <div class="divider"><span>or</span></div>
+
+        <div class="row">
+            <div class="input-group">
+                <label>First name</label>
+                <input type="text" placeholder="John">
+            </div>
+
+            <div class="input-group">
+                <label>Last name</label>
+                <input type="text" placeholder="Doe">
+            </div>
+        </div>
+
+        <div class="input-group">
+            <label>Email</label>
+            <input type="email" placeholder="Enter your email">
+        </div>
+
+        <div class="input-group">
+            <label>Password</label>
+            <input type="password" placeholder="Create password">
+        </div>
+
+        <button class="btn">Get started</button>
+
+        <div class="footer">
+            <a href="signin.html">Already have an account?</a>
+        </div>
+
+        <div class="legal">
+            By signing up, you agree to our Terms & Privacy Policy
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
