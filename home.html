@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etu Clinic Dashboard</title>
+
+<!-- Font Awesome -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+body {
+    display: flex;
+    height: 100vh;
+    background: #f4f6f8;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 250px;
+    background: #ffffff;
+    border-right: 1px solid #e5e7eb;
+    padding: 20px 16px;
+    transition: width 0.3s;
+    position: relative;
+}
+
+.sidebar.collapsed {
+    width: 80px;
+}
+
+/* Logo */
+.logo {
+    margin-bottom: 30px;
+}
+
+.logo img {
+    height: 52px;
+}
+
+/* Menu Labels */
+.menu-label {
+    font-size: 11px;
+    color: #9ca3af;
+    margin: 16px 0 6px;
+    text-transform: uppercase;
+}
+
+/* Menu Items */
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    color: #6b7280; /* light grey */
+    font-size: 14px;
+    transition: all 0.2s;
+}
+
+.menu-item i {
+    width: 20px;
+    text-align: center;
+    font-size: 16px;
+}
+
+/* Hover */
+.menu-item:hover {
+    background: #f1f5f9;
+    color: #374151;
+}
+
+/* Active */
+.menu-item.active {
+    background: #e0e7ff;
+    color: #2563EB;
+}
+
+/* Collapse */
+.sidebar.collapsed .menu-label,
+.sidebar.collapsed span {
+    display: none;
+}
+
+.sidebar.collapsed .menu-item {
+    justify-content: center;
+}
+
+/* Toggle Button */
+.toggle-btn {
+    position: absolute;
+    top: 56px;
+    right: -12px;
+    background: #ffffff;
+    color: #374151;
+    border: 1px solid #d1d5db;
+    border-radius: 50%;
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+}
+
+.toggle-btn:hover {
+    background: #f9fafb;
+}
+
+/* Main */
+.main {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Topbar */
+.topbar {
+    height: 60px;
+    background: white;
+    border-bottom: 1px solid #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+}
+
+.search {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 6px;
+}
+
+.profile {
+    font-size: 14px;
+}
+
+/* Content */
+.content {
+    padding: 20px;
+}
+
+/* Mobile */
+@media (max-width: 768px) {
+    .sidebar {
+        position: absolute;
+        left: -250px;
+        top: 0;
+        height: 100%;
+        z-index: 10;
+    }
+
+    .sidebar.open {
+        left: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="sidebar" id="sidebar">
+    <div class="logo">
+        <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
+    </div>
+
+    <!-- Dashboard -->
+    <div class="menu-item active">
+        <i class="fa-solid fa-table-columns"></i>
+        <span>Dashboard</span>
+    </div>
+
+    <!-- Clinic -->
+    <div class="menu-label">Clinic</div>
+    <div class="menu-item">
+        <i class="fa-regular fa-calendar"></i>
+        <span>Appointments</span>
+    </div>
+    <div class="menu-item">
+        <i class="fa-regular fa-user"></i>
+        <span>Patients</span>
+    </div>
+    <div class="menu-item">
+        <i class="fa-solid fa-stethoscope"></i>
+        <span>Treatments</span>
+    </div>
+    <div class="menu-item">
+        <i class="fa-solid fa-users"></i>
+        <span>Staff</span>
+    </div>
+
+    <!-- Finance -->
+    <div class="menu-label">Finance</div>
+    <div class="menu-item">
+        <i class="fa-regular fa-credit-card"></i>
+        <span>Payments</span>
+    </div>
+
+    <!-- Settings -->
+    <div class="menu-label">Settings</div>
+    <div class="menu-item">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>Users</span>
+    </div>
+    <div class="menu-item">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+    </div>
+
+    <div class="toggle-btn" onclick="toggleSidebar()" id="toggleBtn">
+        <i id="toggleIcon" class="fa-solid fa-angle-left"></i>
+    </div>
+</div>
+
+<div class="main">
+    <div class="topbar">
+        <input class="search" placeholder="Search patients...">
+        <div class="profile">Dr. John</div>
+    </div>
+
+    <div class="content">
+        <h2>Dashboard</h2>
+        <p>Welcome to Etu Clinic dashboard.</p>
+    </div>
+</div>
+
+<script>
+function toggleSidebar() {
+    const sidebar = document.getElementById("sidebar");
+    sidebar.classList.toggle("collapsed");
+    updateToggleIcon();
+}
+
+function updateToggleIcon() {
+    const sidebar = document.getElementById("sidebar");
+    const toggleIcon = document.getElementById("toggleIcon");
+    toggleIcon.className = sidebar.classList.contains("collapsed")
+        ? "fa-solid fa-angle-right"
+        : "fa-solid fa-angle-left";
+}
+
+updateToggleIcon();
+</script>
+
+</body>
+</html>
