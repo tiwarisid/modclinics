@@ -155,13 +155,13 @@ function loadPatients() {
             }
 
             tbody.innerHTML = data.map(p => `
-                <tr>
+                <tr onclick="viewPatient(${p.id})" style="cursor:pointer;">
                     <td><strong>${escapeHtml(p.full_name)}</strong></td>
                     <td>${escapeHtml(p.phone || '-')}</td>
                     <td>${escapeHtml(p.email || '-')}</td>
                     <td>
-                        <button class="small-btn" onclick='editPatient(${JSON.stringify(p)})'>Edit</button>
-                        <button class="small-btn" onclick="deletePatient(${p.id})">Delete</button>
+                        <button class="small-btn" onclick='event.stopPropagation(); editPatient(${JSON.stringify(p)})'>Edit</button>
+                        <button class="small-btn" onclick="event.stopPropagation(); deletePatient(${p.id})">Delete</button>
                     </td>
                 </tr>
             `).join("");
@@ -252,6 +252,28 @@ function deletePatient(id) {
             alert("Delete failed");
         }
     });
+}
+function viewPatient(id) {
+    fetch("api/get_patient.php?id=" + id)
+        .then(res => res.json())
+        .then(p => {
+            const contentArea = document.getElementById("contentArea");
+
+            contentArea.innerHTML = `
+                <div class="section-card">
+                    <h2>${escapeHtml(p.full_name)}</h2>
+                    
+                    <p><strong>Phone:</strong> ${escapeHtml(p.phone || '-')}</p>
+                    <p><strong>Email:</strong> ${escapeHtml(p.email || '-')}</p>
+                    <p><strong>Notes:</strong> ${escapeHtml(p.notes || '-')}</p>
+
+                    <br>
+                    <button class="small-btn" onclick="renderSection('patients')">
+                        ← Back to Patients
+                    </button>
+                </div>
+            `;
+        });
 }
 </script>
 <div id="patientModal" class="modal" style="display:none;">
