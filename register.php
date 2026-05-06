@@ -30,7 +30,7 @@ body {
 
 .logo img {
     height: 52px;
-    width: auto;
+    
     display: block;
 }
 
@@ -149,47 +149,92 @@ input:focus {
 
 <body>
 
-<div class="logo">
+<a href="index.html" class="logo">
     <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
-</div>
+</a>
 
 <div class="container">
     <div class="card">
-        <div class="title">Create your account</div>
+    <!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Etu Clinic Signup</title>
+
+<style>
+/* (your CSS unchanged) */
+</style>
+
+</head>
+
+<body>
+
+<a href="index.html" class="logo">
+    <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
+</a>
+
+<div class="container">
+   
+
+
+    <div class="title">Create your account</div>
+
+    <!-- Error handling -->
+    <?php if (isset($_GET['error'])): ?>
+        <div style="color:red; text-align:center; margin-bottom:10px;">
+            <?php
+                if ($_GET['error'] == 1) echo "Invalid input or weak password";
+                if ($_GET['error'] == 2) echo "Email already registered";
+            ?>
+        </div>
+    <?php endif; ?>
+
+    <form action="auth/register.php" method="POST">
 
         <div class="row">
             <div class="input-group">
                 <label>First name</label>
-                <input type="text" placeholder="John">
+                <input type="text" name="first_name" placeholder="John" required>
             </div>
 
             <div class="input-group">
                 <label>Last name</label>
-                <input type="text" placeholder="Doe">
+                <input type="text" name="last_name" placeholder="Doe" required>
             </div>
         </div>
-
         <div class="input-group">
-            <label>Email</label>
-            <input type="email" placeholder="Enter your email">
+            <label>Clinic Name</label>
+            <input type="text" name="clinic_name" placeholder="Enter your clinic name" required>
+        </div> 
+        <div class="input-group">
+            <label>Email</label>    
+            <input type="email" name="email" placeholder="Enter your email" required>
         </div>
 
         <div class="input-group">
             <label>Password</label>
-            <input type="password" placeholder="Create password">
+            <input type="password" name="password" placeholder="Create password" required>
         </div>
 
-        <button class="btn">Get started</button>
+        <button type="submit" class="btn">Get started</button>
 
-        <div class="footer">
-            <a href="signin.html">Already have an account?</a>
-        </div>
+    </form>
 
-        <div class="legal">
-            By signing up, you agree to our Terms & Privacy Policy
-        </div>
+    <div class="footer">
+        <a href="login.php">Already have an account?</a>
     </div>
+
+    <div class="legal">
+        By signing up, you agree to our Terms & Privacy Policy
+    </div>
+
 </div>
+
+
+
 
 </body>
 </html>
+

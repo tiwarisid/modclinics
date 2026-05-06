@@ -1,31 +1,49 @@
 <!DOCTYPE html>
+
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
   <title>Etu Clinics</title>
+
   <style>
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: #f7f9fc;
+      background: #ffffff;
       color: #1a1a1a;
     }
+
     .container {
       max-width: 1100px;
       margin: 0 auto;
       padding: 24px;
     }
+
     header {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 60px;
     }
+
     .logo {
-      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
       font-weight: 600;
+      font-size: 18px;
     }
+    
+.logo img {
+    height: 52px;
+    width: auto;
+    display: block;
+}
+    .logo img {
+      height: 36px;
+    }
+
     .cta-btn {
       background: #2563eb;
       color: white;
@@ -34,39 +52,86 @@
       border-radius: 8px;
       cursor: pointer;
       font-size: 14px;
+      transition: 0.2s;
     }
+
+    .cta-btn:hover {
+      background: #1e4fd6;
+    }
+
     .hero {
       text-align: center;
-      margin-bottom: 80px;
+      margin-bottom: 70px;
     }
+
     .hero h1 {
-      font-size: 36px;
+      font-size: 38px;
       margin-bottom: 16px;
     }
+
     .hero p {
       color: #555;
-      font-size: 16px;
-      margin-bottom: 24px;
+      font-size: 17px;
+      margin-bottom: 28px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
     }
+
+    .hero-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .secondary-btn {
+      background: white;
+      border: 1px solid #ddd;
+      padding: 10px 18px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .secondary-btn:hover {
+      background: #f1f3f7;
+    }
+
+    .trust {
+      text-align: center;
+      font-size: 13px;
+      color: #777;
+      margin-top: 20px;
+    }
+
     .features {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 20px;
     }
+
     .card {
       background: white;
-      padding: 20px;
+      padding: 22px;
       border-radius: 12px;
       box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      transition: 0.2s;
     }
+
+    .card:hover {
+      transform: translateY(-4px);
+    }
+
     .card h3 {
       margin-top: 0;
       font-size: 18px;
     }
+
     .card p {
       color: #666;
       font-size: 14px;
+      line-height: 1.5;
     }
+
     footer {
       margin-top: 80px;
       text-align: center;
@@ -74,38 +139,421 @@
       font-size: 13px;
     }
   </style>
+
 </head>
+
 <body>
   <div class="container">
-    <header>
-      <div class="logo">Etu Clinics</div>
-      <button class="cta-btn">Login</button>
-    </header>
 
-    <section class="hero">
-      <h1>Run your clinic without the chaos</h1>
-      <p>Appointments, patients, and daily operations — all in one simple system.</p>
-      <button class="cta-btn">Get Started</button>
-    </section>
 
-    <section class="features">
-      <div class="card">
-        <h3>Live Dashboard</h3>
-        <p>See what's happening in your clinic right now and take action instantly.</p>
-      </div>
-      <div class="card">
-        <h3>Appointments</h3>
-        <p>Manage schedules across days with a fast, no-friction workflow.</p>
-      </div>
-      <div class="card">
-        <h3>Patients</h3>
-        <p>Quickly find and manage patient records without complexity.</p>
-      </div>
-    </section>
+    <!DOCTYPE html>
 
-    <footer>
-      © 2026 Etu Clinics. Built for modern practices.
-    </footer>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8" />
+      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+      <title>Etu Clinics</title>
+    
+      <style>
+        body {
+          margin: 0;
+          font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+          background: #ffffff;
+          color: #111;
+        }
+    
+        .container {
+          max-width: 1100px;
+          margin: 0 auto;
+          padding: 24px;
+        }
+    
+        header {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 60px;
+        }
+    
+        .logo {
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          font-weight: 600;
+          font-size: 18px;
+        }
+    
+        .logo img {
+          height: 34px;
+        }
+    
+        .cta-btn {
+          background: #2563eb;
+          color: white;
+          border: none;
+          padding: 10px 18px;
+          border-radius: 8px;
+          cursor: pointer;
+          font-size: 14px;
+        }
+    
+        .cta-btn:hover {
+          background: #1e4fd6;
+        }
+    
+        /* HERO */
+        .hero {
+          display: grid;
+          grid-template-columns: 1.1fr 1fr;
+          gap: 40px;
+          align-items: center;
+          margin-bottom: 80px;
+        }
+    
+        .hero-text h1 {
+          font-size: 42px;
+          line-height: 1.2;
+          margin-bottom: 16px;
+        }
+    
+        .hero-text p {
+          color: #555;
+          font-size: 16px;
+          margin-bottom: 24px;
+          max-width: 500px;
+        }
+    
+        .hero-buttons {
+          display: flex;
+          gap: 12px;
+          margin-bottom: 16px;
+        }
+    
+        .secondary-btn {
+          background: white;
+          border: 1px solid #ddd;
+          padding: 10px 18px;
+          border-radius: 8px;
+          cursor: pointer;
+        }
+    
+        .hero-note {
+          font-size: 13px;
+          color: #777;
+        }
+    
+        /* Placeholder visual (can replace later) */
+        .hero-visual {
+          background: #f5f7fb;
+          height: 260px;
+          border-radius: 12px;
+        }
+    
+        /* FEATURES (lighter, less boxed) */
+        .features {
+          margin-top: 40px;
+        }
+    
+        .feature {
+          margin-bottom: 28px;
+        }
+    
+        .feature h3 {
+          margin: 0 0 6px;
+          font-size: 18px;
+        }
+    
+        .feature p {
+          margin: 0;
+          color: #666;
+          font-size: 14px;
+          max-width: 600px;
+        }
+    
+        footer {
+          margin-top: 80px;
+          text-align: center;
+          color: #888;
+          font-size: 13px;
+        }
+    
+        /* Responsive */
+        @media (max-width: 768px) {
+          .hero {
+            grid-template-columns: 1fr;
+          }
+    
+          .hero-visual {
+            height: 200px;
+          }
+        }
+    
+      </style>
+    
+    </head>
+    
+    <body>
+      <div class="container">
+    
+ 
+        <!DOCTYPE html>
+
+        <html lang="en">
+        <head>
+          <meta charset="UTF-8" />
+          <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+          <title>Etu Clinics</title>
+        
+          <style>
+            body {
+              margin: 0;
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+              background: linear-gradient(to bottom, #ffffff, #f4f7ff);
+              color: #111;
+            }
+        
+            .container {
+              max-width: 1100px;
+              margin: 0 auto;
+              padding: 24px;
+            }
+        
+            header {
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 60px;
+            }
+        
+            .logo {
+              display: flex;
+              align-items: center;
+              gap: 10px;
+              font-weight: 600;
+              font-size: 18px;
+            }
+        
+            .logo img {
+              height: 34px;
+            }
+        
+            .cta-btn {
+              background: #2563eb;
+              color: white;
+              border: none;
+              padding: 10px 18px;
+              border-radius: 10px;
+              cursor: pointer;
+              font-size: 14px;
+              box-shadow: 0 6px 16px rgba(37, 99, 235, 0.25);
+              transition: 0.2s;
+            }
+        
+            .cta-btn:hover {
+              transform: translateY(-1px);
+              background: #1e4fd6;
+            }
+        
+            /* HERO */
+            .hero {
+              display: grid;
+              grid-template-columns: 1.1fr 1fr;
+              gap: 50px;
+              align-items: center;
+              margin-bottom: 90px;
+            }
+        
+            .hero h1 {
+              font-size: 44px;
+              line-height: 1.15;
+              margin-bottom: 18px;
+            }
+        
+            .hero p {
+              color: #555;
+              font-size: 16px;
+              margin-bottom: 28px;
+              max-width: 520px;
+            }
+        
+            .hero-buttons {
+              display: flex;
+              gap: 12px;
+              margin-bottom: 16px;
+            }
+        
+            .secondary-btn {
+              background: white;
+              border: 1px solid #ddd;
+              padding: 10px 18px;
+              border-radius: 10px;
+              cursor: pointer;
+            }
+        
+            .hero-note {
+              font-size: 13px;
+              color: #777;
+            }
+        
+            /* VISUAL CARD */
+            .hero-visual {
+              background: white;
+              border-radius: 16px;
+              padding: 20px;
+              box-shadow: 0 20px 40px rgba(0,0,0,0.08);
+            }
+        
+            .mock-card {
+              background: #f6f8ff;
+              height: 180px;
+              border-radius: 12px;
+              margin-bottom: 12px;
+            }
+        
+            .mock-row {
+              display: flex;
+              gap: 10px;
+            }
+        
+            .mock-small {
+              flex: 1;
+              height: 60px;
+              background: #eef2ff;
+              border-radius: 10px;
+            }
+        
+            /* FEATURES */
+            .features {
+              display: grid;
+              grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+              gap: 20px;
+            }
+        
+            .card {
+              background: white;
+              padding: 22px;
+              border-radius: 14px;
+              box-shadow: 0 10px 24px rgba(0,0,0,0.06);
+              transition: 0.2s;
+            }
+        
+            .card:hover {
+              transform: translateY(-4px);
+            }
+        
+            .card h3 {
+              margin: 0 0 8px;
+              font-size: 18px;
+            }
+        
+            .card p {
+              margin: 0;
+              color: #666;
+              font-size: 14px;
+              line-height: 1.5;
+            }
+        
+            footer {
+              margin-top: 80px;
+              text-align: center;
+              color: #888;
+              font-size: 13px;
+            }
+        
+            /* MOBILE */
+            @media (max-width: 768px) {
+              .hero {
+                grid-template-columns: 1fr;
+              }
+            }
+        
+          </style>
+        
+        </head>
+        
+        <body>
+          <div class="container">
+        
+       
+        <header>
+          <div class="logo">
+            <img src="img/etu_clinic.png" alt="Etu Clinics Logo">
+            Etu Clinics
+          </div>
+        
+          <a href="login.php">
+            <button class="cta-btn">Login</button>
+          </a>
+        </header>
+        
+        <section class="hero">
+        
+          <div>
+            <h1>Run your clinic without the chaos</h1>
+        
+            <p>
+              Manage appointments, patients, and daily operations in one clean,
+              fast system built for real clinic workflows.
+            </p>
+        
+            <div class="hero-buttons">
+              <a href="register.php">
+                <button class="cta-btn">Start 7-Day Free Trial</button>
+              </a>
+        
+              <a href="login.php">
+                <button class="secondary-btn">Login</button>
+              </a>
+            </div>
+        
+            <div class="hero-note">
+              7-day free trial • No credit card required • Cancel anytime
+            </div>
+          </div>
+        
+          <div class="hero-visual">
+            <div class="mock-card"></div>
+            <div class="mock-row">
+              <div class="mock-small"></div>
+              <div class="mock-small"></div>
+            </div>
+          </div>
+        
+        </section>
+        
+        <section class="features">
+        
+          <div class="card">
+            <h3>Live Dashboard</h3>
+            <p>See today's activity, appointments, and patient flow at a glance.</p>
+          </div>
+        
+          <div class="card">
+            <h3>Appointments</h3>
+            <p>Quick scheduling with minimal clicks, designed for busy staff.</p>
+          </div>
+        
+          <div class="card">
+            <h3>Patient Records</h3>
+            <p>Access patient history instantly without clutter.</p>
+          </div>
+        
+          <div class="card">
+            <h3>Simple & Fast</h3>
+            <p>Start using the system in minutes without training.</p>
+          </div>
+        
+        </section>
+        
+        <footer>
+          © 2026 Etu Clinics. Built for modern practices.
+        </footer>
+       
+        
+    
+    
+
+
   </div>
 </body>
 </html>

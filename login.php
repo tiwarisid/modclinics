@@ -132,28 +132,33 @@ input:focus {
 
 <body>
 
-<div class="logo">
+<a href="index.html" class="logo">
     <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
-</div>
+</a>
 
 <div class="container">
     <div class="card">
         <div class="title">Welcome back</div>
-
-        <div class="input-group">
-            <label>Email</label>
-            <input type="text" placeholder="Enter your email">
-        </div>
-
-        <div class="input-group">
-            <label>Password</label>
-            <input type="password" placeholder="Enter your password">
-        </div>
-
-        <button class="login-btn">Log In</button>
+        <?php if (isset($_GET['error'])): ?>
+    <div style="color:red; text-align:center; margin-bottom:10px;">
+        Invalid email or password
+    </div>
+<?php endif; ?>
+        <!-- Login Form --> 
+         <form action="auth/login.php" method="POST"> 
+            <div class="input-group"> 
+                <label>Email</label> 
+                <input type="email" name="email" placeholder="Enter your email" required> 
+            </div> 
+            <div class="input-group"> 
+                <label>Password</label> 
+                <input type="password" name="password" placeholder="Enter your password" required> 
+            </div> 
+            <button type="submit" class="login-btn">Log In</button> 
+        </form>
 
         <div class="footer">
-            <a href="signup.html">Sign up</a>
+            <a href="register.php">Register</a>
             <a href="#">Forgot Password?</a>
         </div>
     </div>
