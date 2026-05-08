@@ -39,11 +39,9 @@ try {
         'success' => true,
         'id' => $pdo->lastInsertId()
     ]);
-
 } catch (Exception $e) {
 
     echo json_encode([
         'success' => false
     ]);
-
 }
