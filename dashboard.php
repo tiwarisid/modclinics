@@ -24,6 +24,8 @@ function renderSection(section) {
         renderPatients();
     } else if (section === "appointments") {
         renderAppointments();
+    } else if (section === "treatments") {
+        renderTreatments();
     }
 }
 
@@ -678,6 +680,405 @@ fetch("api/patients.php")
 });
 
 }
+//Treatments
+/* ================= TREATMENTS ================= */
+
+let editingTreatmentId = null;
+
+function renderTreatments() {
+
+    const contentArea = document.getElementById("contentArea");
+
+    contentArea.innerHTML = `
+        <div class="dashboard-header">
+            <div>
+                <h2>Treatments</h2>
+                <p class="dashboard-subtitle">
+                    Manage patient treatments
+                </p>
+            </div>
+        </div>
+
+        <div class="panel">
+
+            <div class="panel-header">
+
+                <div class="panel-title">
+                    Treatments List
+                </div>
+
+                <div style="display:flex; gap:10px;">
+
+                    <input 
+                        type="text" 
+                        id="treatmentSearch" 
+                        placeholder="Search treatments..."
+                        oninput="loadTreatments()"
+                        style="
+                            padding:6px 10px;
+                            border:1px solid #ddd;
+                            border-radius:6px;
+                        "
+                    >
+
+                    <button 
+                        class="small-btn primary"
+                        onclick="openAddTreatment()"
+                    >
+                        + Add Treatment
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table class="patients-table">
+
+                    <thead>
+                        <tr>
+                            <th>Patient</th>
+                            <th>Treatment</th>
+                            <th>Diagnosis</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="treatmentsTableBody">
+                        <tr>
+                            <td colspan="6">
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    `;
+
+    loadTreatments();
+}
+
+function loadTreatments() {
+
+    const tbody = document.getElementById("treatmentsTableBody");
+
+    const search =
+        document.getElementById("treatmentSearch")?.value || "";
+
+    tbody.innerHTML = `
+        <tr>
+            <td colspan="6" class="empty-state">
+                Loading...
+            </td>
+        </tr>
+    `;
+
+    fetch(
+        "api/treatments.php?search=" +
+        encodeURIComponent(search)
+    )
+    .then(res => res.json())
+    .then(data => {
+
+        if (!data.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="6" class="empty-state">
+                        No treatments found
+                    </td>
+                </tr>
+            `;
+
+            return;
+        }
+
+        tbody.innerHTML = data.map(t => `
+
+            <tr
+                onclick="viewTreatment(${t.id})"
+                style="cursor:pointer;"
+            >
+
+                <td>
+                    <strong>
+                        ${escapeHtml(t.full_name)}
+                    </strong>
+                </td>
+
+                <td>
+                    ${escapeHtml(t.title || '-')}
+                </td>
+
+                <td>
+                    ${escapeHtml(t.diagnosis || '-')}
+                </td>
+
+                <td>
+                    ₹${escapeHtml(t.amount || '0')}
+                </td>
+
+                <td>
+                    ${escapeHtml(t.payment_status || '-')}
+                </td>
+
+                <td>
+
+                    <button
+                        class="small-btn"
+                        onclick='event.stopPropagation(); editTreatment(${JSON.stringify(t)})'
+                    >
+                        Edit
+                    </button>
+
+                    <button
+                        class="small-btn"
+                        onclick="event.stopPropagation(); deleteTreatment(${t.id})"
+                    >
+                        Delete
+                    </button>
+
+                </td>
+
+            </tr>
+
+        `).join("");
+
+    });
+}
+
+function openAddTreatment() {
+    loadPatientsDropdown();
+    editingTreatmentId = null;
+    
+    document.getElementById("t_patient").value = "";
+    document.getElementById("t_title").value = "";
+    document.getElementById("t_diagnosis").value = "";
+    document.getElementById("t_notes").value = "";
+    document.getElementById("t_medicines").value = "";
+    document.getElementById("t_amount").value = "";
+    document.getElementById("t_payment_status").value = "pending";
+    document.getElementById("t_followup").value = "";
+
+    document.getElementById("treatmentModal").style.display = "flex";
+}
+
+function editTreatment(treatment) {
+
+    editingTreatmentId = treatment.id;
+    
+    loadPatientsDropdown(treatment.patient_id);
+
+    document.getElementById("t_title").value =
+        treatment.title || "";
+
+    document.getElementById("t_diagnosis").value =
+        treatment.diagnosis || "";
+
+    document.getElementById("t_notes").value =
+        treatment.procedure_notes || "";
+
+    document.getElementById("t_medicines").value =
+        treatment.prescribed_medicines || "";
+
+    document.getElementById("t_amount").value =
+        treatment.amount || "";
+
+    document.getElementById("t_payment_status").value =
+        treatment.payment_status || "pending";
+
+    document.getElementById("t_followup").value =
+        treatment.next_followup_date || "";
+
+    document.getElementById("treatmentModal").style.display = "flex";
+}
+
+function closeTreatmentModal() {
+
+    document.getElementById("treatmentModal").style.display = "none";
+}
+
+function saveTreatment() {
+
+    const patient_id =
+        document.getElementById("t_patient").value;
+
+    const title =
+        document.getElementById("t_title").value.trim();
+
+    const diagnosis =
+        document.getElementById("t_diagnosis").value.trim();
+
+    const procedure_notes =
+        document.getElementById("t_notes").value.trim();
+
+    const prescribed_medicines =
+        document.getElementById("t_medicines").value.trim();
+
+    const amount =
+        document.getElementById("t_amount").value.trim();
+
+    const payment_status =
+        document.getElementById("t_payment_status").value;
+
+    const next_followup_date =
+        document.getElementById("t_followup").value;
+
+    if (!patient_id || !title) {
+
+        alert("Patient and title are required");
+
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("patient_id", patient_id);
+    formData.append("title", title);
+    formData.append("diagnosis", diagnosis);
+    formData.append("procedure_notes", procedure_notes);
+    formData.append("prescribed_medicines", prescribed_medicines);
+    formData.append("amount", amount);
+    formData.append("payment_status", payment_status);
+    formData.append("next_followup_date", next_followup_date);
+
+    const url = editingTreatmentId
+        ? "api/update_treatment.php"
+        : "api/add_treatment.php";
+
+    if (editingTreatmentId) {
+
+        formData.append("id", editingTreatmentId);
+    }
+
+    fetch(url, {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        if (res.success) {
+
+            closeTreatmentModal();
+
+            loadTreatments();
+
+        } else {
+
+            alert("Operation failed");
+        }
+
+    })
+    .catch(() => {
+
+        alert("Error");
+    });
+}
+
+function deleteTreatment(id) {
+
+    if (!confirm("Delete this treatment?")) {
+        return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("id", id);
+
+    fetch("api/delete_treatment.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(res => {
+
+        if (res.success) {
+
+            loadTreatments();
+
+        } else {
+
+            alert("Delete failed");
+        }
+
+    });
+}
+
+function viewTreatment(id) {
+
+    fetch("api/get_treatment.php?id=" + id)
+        .then(res => res.json())
+        .then(t => {
+
+            const contentArea =
+                document.getElementById("contentArea");
+
+            contentArea.innerHTML = `
+
+                <div class="section-card">
+
+                    <h2>
+                        ${escapeHtml(t.title)}
+                    </h2>
+
+                    <p>
+                        <strong>Patient:</strong>
+                        ${escapeHtml(t.full_name || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Diagnosis:</strong>
+                        ${escapeHtml(t.diagnosis || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Procedure Notes:</strong>
+                        ${escapeHtml(t.procedure_notes || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Medicines:</strong>
+                        ${escapeHtml(t.prescribed_medicines || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Amount:</strong>
+                        ₹${escapeHtml(t.amount || '0')}
+                    </p>
+
+                    <p>
+                        <strong>Payment Status:</strong>
+                        ${escapeHtml(t.payment_status || '-')}
+                    </p>
+
+                    <p>
+                        <strong>Follow-up:</strong>
+                        ${escapeHtml(t.next_followup_date || '-')}
+                    </p>
+
+                    <br>
+
+                    <button
+                        class="small-btn"
+                        onclick="renderSection('treatments')"
+                    >
+                        ← Back to Treatments
+                    </button>
+
+                </div>
+
+            `;
+
+        });
+}
 
 /* ================= HELPERS ================= */
 
@@ -689,6 +1090,36 @@ function formatDateTime(datetime) {
 
     return date.toLocaleString();
 
+}
+function loadPatientsDropdown(selectedId = null) {
+
+fetch("api/patients.php")
+
+.then(res => res.json())
+
+.then(data => {
+
+    const select =
+        document.getElementById("t_patient");
+
+    if (!select) return;
+
+    select.innerHTML =
+        `<option value="">Select Patient</option>`;
+
+    data.forEach(p => {
+
+        const selected =
+            selectedId == p.id ? "selected" : "";
+
+        select.innerHTML += `
+            <option value="${p.id}" ${selected}>
+                ${escapeHtml(p.full_name)}
+            </option>
+        `;
+    });
+
+});
 }
 </script>
 <div id="patientModal" class="modal" style="display:none;">
@@ -704,6 +1135,90 @@ function formatDateTime(datetime) {
             <button class="small-btn" onclick="closePatientModal()">Cancel</button>
         </div>
     </div>
+</div>
+<div id="treatmentModal" class="modal" style="display:none;">
+
+    <div class="modal-content">
+
+        <h3>Add Treatment</h3>
+
+        <select id="t_patient">
+            <option value="">Select Patient</option>
+        </select>
+
+        <input 
+            type="text"
+            id="t_title"
+            placeholder="Treatment Title"
+            required
+        >
+
+        <textarea
+            id="t_diagnosis"
+            placeholder="Diagnosis"
+        ></textarea>
+
+        <textarea
+            id="t_notes"
+            placeholder="Procedure Notes"
+        ></textarea>
+
+        <textarea
+            id="t_medicines"
+            placeholder="Prescribed Medicines"
+        ></textarea>
+
+        <input
+            type="number"
+            id="t_amount"
+            placeholder="Amount"
+        >
+
+        <select id="t_payment_status">
+
+            <option value="pending">
+                Pending
+            </option>
+
+            <option value="partial">
+                Partial
+            </option>
+
+            <option value="paid">
+                Paid
+            </option>
+
+        </select>
+
+        <label>
+            Follow-up Date
+        </label>
+
+        <input
+            type="date"
+            id="t_followup"
+        >
+
+        <div class="modal-actions">
+
+            <button
+                class="small-btn primary"
+                onclick="saveTreatment()"
+            >
+                Save
+            </button>
+
+            <button
+                class="small-btn"
+                onclick="closeTreatmentModal()"
+            >
+                Cancel
+            </button>
+
+        </div>
+
+    </div>
+
 </div>
 <div id="appointmentModal" class="modal" style="display:none;">
 
