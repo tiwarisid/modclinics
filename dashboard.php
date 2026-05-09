@@ -38,6 +38,10 @@ function formatCurrency(value) {
 function renderDashboard() {
     const contentArea = document.getElementById("contentArea");
     const updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    const today = new Date().toISOString().split('T')[0];
+    const currentMonth = today.substring(0, 7);
+    const currentYear = today.substring(0, 4);
+    const currentMonthNum = today.substring(5, 7);
 
     contentArea.innerHTML = `
         <div class="dashboard-header">
@@ -46,6 +50,70 @@ function renderDashboard() {
                 <p class="dashboard-subtitle">
                     Overview of your clinic activity
                 </p>
+            </div>
+            <div class="dashboard-filters">
+                <label>
+                    <input 
+                        type="radio" 
+                        name="dashFilter" 
+                        value="today" 
+                        checked
+                        onchange="loadDashboardStats()"
+                    > Today
+                </label>
+                <label>
+                    <input 
+                        type="radio" 
+                        name="dashFilter" 
+                        value="date"
+                        onchange="loadDashboardStats()"
+                    > Date:
+                    <input 
+                        type="date" 
+                        id="dashFilterDate" 
+                        value="${today}"
+                        onchange="loadDashboardStats()"
+                        style="margin-left: 4px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;"
+                    >
+                </label>
+                <label>
+                    <input 
+                        type="radio" 
+                        name="dashFilter" 
+                        value="month"
+                        onchange="loadDashboardStats()"
+                    > Month:
+                </label>
+                <div class="month-picker" style="display: flex; gap: 8px;">
+                    <select 
+                        id="dashFilterMonthName" 
+                        onchange="updateMonthValue(); loadDashboardStats()"
+                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;"
+                    >
+                        <option value="01">January</option>
+                        <option value="02">February</option>
+                        <option value="03">March</option>
+                        <option value="04">April</option>
+                        <option value="05" selected>May</option>
+                        <option value="06">June</option>
+                        <option value="07">July</option>
+                        <option value="08">August</option>
+                        <option value="09">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <select 
+                        id="dashFilterYear" 
+                        onchange="updateMonthValue(); loadDashboardStats()"
+                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;"
+                    ></select>
+                    <input 
+                        type="hidden" 
+                        id="dashFilterMonth" 
+                        value="${currentMonth}"
+                    >
+                </div>
             </div>
             <div class="last-updated">
                 Updated: ${updatedAt}
@@ -59,31 +127,199 @@ function renderDashboard() {
             </div>
 
             <div class="metric-card">
-                <div class="metric-label">Appointments Today</div>
-                <div class="metric-value">--</div>
+                <div class="metric-label">Appointments</div>
+                <div class="metric-value" id="appointmentsCount">--</div>
             </div>
 
             <div class="metric-card">
-                <div class="metric-label">No-Shows</div>
-                <div class="metric-value">--</div>
+                <div class="metric-label">Pending Amount</div>
+                <div class="metric-value currency" id="pendingAmount">--</div>
             </div>
 
             <div class="metric-card">
                 <div class="metric-label">Collections</div>
-                <div class="metric-value currency">--</div>
+                <div class="metric-value currency" id="collectionsAmount">--</div>
+            </div>
+        </div>
+
+        <div class="dashboard-sections">
+            <div class="dashboard-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Today's Appointments</div>
+                        <button class="small-btn primary" onclick="renderSection('appointments')">View All</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Patient</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="todayAppointmentsTable">
+                                <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-section">
+                <div class="panel">
+                    <div class="panel-header">
+                        <div class="panel-title">Follow-up Patients</div>
+                        <button class="small-btn primary" onclick="renderSection('treatments')">View All</button>
+                    </div>
+                    <div class="table-wrap">
+                        <table class="patients-table">
+                            <thead>
+                                <tr>
+                                    <th>Patient</th>
+                                    <th>Follow-up Date</th>
+                                    <th>Treatment</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="followupPatientsTable">
+                                <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     `;
 
+    initializeYearDropdown(currentYear, currentMonthNum);
     loadDashboardStats();
+    loadTodayAppointments();
+    loadFollowupPatients();
+}
+
+function initializeYearDropdown(currentYear, currentMonth) {
+    const yearSelect = document.getElementById('dashFilterYear');
+    const startYear = 2020;
+    const endYear = parseInt(currentYear) + 5;
+    
+    yearSelect.innerHTML = '';
+    
+    for (let year = startYear; year <= endYear; year++) {
+        const option = document.createElement('option');
+        option.value = year;
+        option.textContent = year;
+        if (year === parseInt(currentYear)) {
+            option.selected = true;
+        }
+        yearSelect.appendChild(option);
+    }
+}
+
+function updateMonthValue() {
+    const month = document.getElementById('dashFilterMonthName').value;
+    const year = document.getElementById('dashFilterYear').value;
+    document.getElementById('dashFilterMonth').value = `${year}-${month}`;
 }
 
 function loadDashboardStats() {
-    // fetch("api/patients.php")
-    //     .then(res => res.json())
-    //     .then(data => {
-    //         document.getElementById("totalPatients").innerText = data.length;
-    //     });
+    const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
+    const filterDate = document.getElementById('dashFilterDate')?.value;
+    const filterMonth = document.getElementById('dashFilterMonth')?.value;
+    
+    let url = 'api/dashboard_stats.php?filter_type=' + filterType;
+    
+    if (filterType === 'date' && filterDate) {
+        url += '&filter_date=' + filterDate;
+    } else if (filterType === 'month' && filterMonth) {
+        url += '&filter_month=' + filterMonth;
+    }
+    
+    fetch(url)
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById('totalPatients').innerText = data.total_patients || '0';
+            document.getElementById('appointmentsCount').innerText = data.appointments_count || '0';
+            document.getElementById('collectionsAmount').innerText = formatCurrency(data.collections || 0);
+            document.getElementById('pendingAmount').innerText = formatCurrency(data.pending_amount || 0);
+        })
+        .catch(err => {
+            console.error('Error loading dashboard stats:', err);
+        });
+}
+
+function loadTodayAppointments() {
+    const tbody = document.getElementById('todayAppointmentsTable');
+    
+    fetch('api/today_appointments.php')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No appointments today</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.slice(0, 5).map(a => `
+                <tr>
+                    <td>${formatTime(a.appointment_datetime)}</td>
+                    <td><strong>${escapeHtml(a.full_name)}</strong></td>
+                    <td><span class="status-badge status-${a.status}">${escapeHtml(a.status)}</span></td>
+                    <td>
+                        <button class="small-btn" onclick="editAppointment(${JSON.stringify(a)})">Edit</button>
+                        <button class="small-btn" onclick="viewAppointment(${a.id})">View</button>
+                    </td>
+                </tr>
+            `).join('');
+        })
+        .catch(err => {
+            console.error('Error loading today appointments:', err);
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Error loading appointments</td></tr>';
+        });
+}
+
+function loadFollowupPatients() {
+    const tbody = document.getElementById('followupPatientsTable');
+    
+    fetch('api/followup_patients.php')
+        .then(res => res.json())
+        .then(data => {
+            if (!data.length) {
+                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No follow-ups due</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = data.slice(0, 5).map(p => `
+                <tr>
+                    <td><strong>${escapeHtml(p.full_name)}</strong></td>
+                    <td>${formatDate(p.next_followup_date)}</td>
+                    <td>${escapeHtml(p.treatment_title || 'N/A')}</td>
+                    <td>
+                        <button class="small-btn" onclick="viewPatient(${p.id})">View</button>
+                        <button class="small-btn primary" onclick="scheduleFollowup(${p.id})">Schedule</button>
+                    </td>
+                </tr>
+            `).join('');
+        })
+        .catch(err => {
+            console.error('Error loading follow-up patients:', err);
+            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Error loading follow-ups</td></tr>';
+        });
+}
+
+function scheduleFollowup(patientId) {
+    // Load patient info and open appointment modal
+    fetch('api/get_patient.php?id=' + patientId)
+        .then(res => res.json())
+        .then(patient => {
+            editingAppointmentId = null;
+            document.getElementById("a_patient").value = patient.id;
+            document.getElementById("a_datetime").value = "";
+            document.getElementById("a_notes").value = "Follow-up appointment";
+            document.getElementById("a_status").value = "scheduled";
+            document.getElementById("appointmentModal").style.display = "flex";
+            loadPatientOptions(patient.id);
+        });
 }
 
 /* ================= PATIENTS ================= */
@@ -456,6 +692,7 @@ function openAddAppointment() {
     document.getElementById("a_patient").value = "";
     document.getElementById("a_datetime").value = "";
     document.getElementById("a_notes").value = "";
+    document.getElementById("a_status").value = "scheduled";
 
     document.getElementById("appointmentModal").style.display = "flex";
 
@@ -475,6 +712,9 @@ document.getElementById("a_datetime").value =
 
 document.getElementById("a_notes").value =
     appointment.notes || "";
+
+document.getElementById("a_status").value =
+    appointment.status || "scheduled";
 
 document.getElementById("appointmentModal").style.display = "flex";
 
@@ -503,6 +743,9 @@ function saveAppointment() {
     const notes =
         document.getElementById("a_notes").value;
 
+    const status =
+        document.getElementById("a_status").value;
+
     if (!patientId || !datetime) {
 
         alert("Patient and appointment time are required");
@@ -515,6 +758,7 @@ function saveAppointment() {
     formData.append("patient_id", patientId);
     formData.append("appointment_datetime", datetime);
     formData.append("notes", notes);
+    formData.append("status", status);
 
     const url = editingAppointmentId
         ? "api/update_appointment.php"
@@ -522,7 +766,6 @@ function saveAppointment() {
 
     if (editingAppointmentId) {
         formData.append("id", editingAppointmentId);
-        formData.append("status", "scheduled");
     }
 
     fetch(url, {
@@ -1091,6 +1334,18 @@ function formatDateTime(datetime) {
     return date.toLocaleString();
 
 }
+
+function formatTime(datetime) {
+    if (!datetime) return "-";
+    const date = new Date(datetime);
+    return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+}
+
+function formatDate(dateStr) {
+    if (!dateStr) return "-";
+    const date = new Date(dateStr);
+    return date.toLocaleDateString();
+}
 function loadPatientsDropdown(selectedId = null) {
 
 fetch("api/patients.php")
@@ -1234,6 +1489,14 @@ fetch("api/patients.php")
             type="datetime-local"
             id="a_datetime"
         >
+
+        <select id="a_status">
+            <option value="scheduled">Scheduled</option>
+            <option value="confirmed">Confirmed</option>
+            <option value="completed">Completed</option>
+            <option value="cancelled">Cancelled</option>
+            <option value="no-show">No Show</option>
+        </select>
 
         <textarea
             id="a_notes"

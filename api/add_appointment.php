@@ -16,6 +16,7 @@ try {
     $patient_id = $_POST['patient_id'] ?? null;
     $appointment_datetime = $_POST['appointment_datetime'] ?? null;
     $notes = $_POST['notes'] ?? null;
+    $status = $_POST['status'] ?? 'scheduled';
 
     $stmt = $pdo->prepare("
         INSERT INTO appointments (
@@ -25,13 +26,14 @@ try {
             status,
             notes
         )
-        VALUES (?, ?, ?, 'scheduled', ?)
+        VALUES (?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
         $_SESSION['clinic_id'],
         $patient_id,
         $appointment_datetime,
+        $status,
         $notes
     ]);
 
