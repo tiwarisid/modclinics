@@ -28,18 +28,9 @@
         <span>Treatments</span>
     </div>
 
-    <div class="menu-item" data-section="staff">
-        <i class="fa-solid fa-users"></i>
-        <span>Staff</span>
-    </div>
+    
 
-    <!-- Finance -->
-    <div class="menu-label">Finance</div>
-
-    <div class="menu-item" data-section="payments">
-        <i class="fa-regular fa-credit-card"></i>
-        <span>Payments</span>
-    </div>
+    
 
     <!-- Settings -->
     <div class="menu-label">Settings</div>
