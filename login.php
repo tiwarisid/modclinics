@@ -146,12 +146,19 @@ input:focus {
     <div class="card">
         <div class="title">Welcome back</div>
         <?php if (isset($_GET['error'])): ?>
-    <div style="color:red; text-align:center; margin-bottom:10px;">
-        Invalid email or password
-    </div>
-<?php endif; ?>
-        <!-- Login Form --> 
-         <form action="auth/login.php" method="POST"> 
+            <div style="color:red; text-align:center; margin-bottom:10px;">
+                Invalid email or password
+            </div>
+        <?php elseif (isset($_GET['reset'])): ?>
+            <div style="color:green; text-align:center; margin-bottom:10px;">
+                Your password has been updated. Please log in.
+            </div>
+        <?php elseif (isset($_GET['success'])): ?>
+            <div style="color:green; text-align:center; margin-bottom:10px;">
+                Registration successful. You may log in now.
+            </div>
+        <?php endif; ?>
+        <form action="auth/login.php" method="POST">
             <div class="input-group"> 
                 <label>Email</label> 
                 <input type="email" name="email" placeholder="Enter your email" required> 
@@ -165,7 +172,7 @@ input:focus {
 
         <div class="footer">
             <a href="register.php">Register</a>
-            <a href="#">Forgot Password?</a>
+            <a href="forgot_password.php">Forgot Password?</a>
         </div>
     </div>
 </div>

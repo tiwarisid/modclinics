@@ -194,9 +194,25 @@ function renderDashboard() {
     `;
 
     initializeYearDropdown(currentYear, currentMonthNum);
+    document.getElementById('dashFilterMonthName').value = currentMonth;
     loadDashboardStats();
-    loadTodayAppointments();
-    loadFollowupPatients();
+}
+
+function getDashboardFilterQuery() {
+    const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
+    const filterDate = document.getElementById('dashFilterDate')?.value;
+    const filterMonth = document.getElementById('dashFilterMonth')?.value;
+
+    const params = new URLSearchParams();
+    params.append('filter_type', filterType);
+
+    if (filterType === 'date' && filterDate) {
+        params.append('filter_date', filterDate);
+    } else if (filterType === 'month' && filterMonth) {
+        params.append('filter_month', filterMonth);
+    }
+
+    return params.toString();
 }
 
 function initializeYearDropdown(currentYear, currentMonth) {
@@ -224,19 +240,8 @@ function updateMonthValue() {
 }
 
 function loadDashboardStats() {
-    const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
-    const filterDate = document.getElementById('dashFilterDate')?.value;
-    const filterMonth = document.getElementById('dashFilterMonth')?.value;
-    
-    let url = 'api/dashboard_stats.php?filter_type=' + filterType;
-    
-    if (filterType === 'date' && filterDate) {
-        url += '&filter_date=' + filterDate;
-    } else if (filterType === 'month' && filterMonth) {
-        url += '&filter_month=' + filterMonth;
-    }
-    
-    fetch(url)
+    const query = getDashboardFilterQuery();
+    fetch('api/dashboard_stats.php?' + query)
         .then(res => res.json())
         .then(data => {
             document.getElementById('totalPatients').innerText = data.total_patients || '0';
@@ -246,17 +251,24 @@ function loadDashboardStats() {
         })
         .catch(err => {
             console.error('Error loading dashboard stats:', err);
+        })
+        .finally(() => {
+            loadTodayAppointments();
+            loadFollowupPatients();
         });
 }
 
 function loadTodayAppointments() {
     const tbody = document.getElementById('todayAppointmentsTable');
+    const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
+    const emptyText = filterType === 'today' ? 'No appointments today' : 'No appointments found';
     
-    fetch('api/today_appointments.php')
+    const query = getDashboardFilterQuery();
+    fetch('api/today_appointments.php?' + query)
         .then(res => res.json())
         .then(data => {
             if (!data.length) {
-                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No appointments today</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${emptyText}</td></tr>`;
                 return;
             }
 
@@ -265,7 +277,7 @@ function loadTodayAppointments() {
                     <td>${formatTime(a.appointment_datetime)}</td>
                     <td><strong>${escapeHtml(a.full_name)}</strong></td>
                     <td>${escapeHtml(a.phone || 'N/A')}</td>
-                    <td><span class="status-badge status-${a.status}">${escapeHtml(a.status)}</span></td>
+                    <td><span class="status-badge status-${a.status.replace(/_/g, '-')}">${escapeHtml(a.status)}</span></td>
                     <td>
                         <button class="small-btn" onclick="editAppointment(${a.id})">Edit</button>
                     </td>
@@ -280,12 +292,15 @@ function loadTodayAppointments() {
 
 function loadFollowupPatients() {
     const tbody = document.getElementById('followupPatientsTable');
+    const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
+    const emptyText = filterType === 'today' ? 'No follow-ups due today' : 'No follow-ups found';
     
-    fetch('api/followup_patients.php')
+    const query = getDashboardFilterQuery();
+    fetch('api/followup_patients.php?' + query)
         .then(res => res.json())
         .then(data => {
             if (!data.length) {
-                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No follow-ups due</td></tr>';
+                tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${emptyText}</td></tr>`;
                 return;
             }
 
@@ -666,7 +681,7 @@ function loadAppointments() {
                 </td>
 
                 <td>
-                    <span class="status-badge status-${a.status}">
+                    <span class="status-badge status-${a.status.replace(/_/g, '-')}">
                         ${escapeHtml(a.status)}
                     </span>
                 </td>
@@ -1663,7 +1678,7 @@ fetch("api/patients.php")
             <option value="confirmed">Confirmed</option>
             <option value="completed">Completed</option>
             <option value="cancelled">Cancelled</option>
-            <option value="no-show">No Show</option>
+            <option value="no_show">No Show</option>
         </select>
 
         <textarea
