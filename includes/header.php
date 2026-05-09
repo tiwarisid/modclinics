@@ -288,6 +288,25 @@ body {
     border-radius: 6px;
 }
 
+.modal-content select {
+    padding: 8px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    background-color: #fff;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.modal-content select:hover {
+    border-color: #bbb;
+}
+
+.modal-content select:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+}
+
 .modal-actions {
     display: flex;
     justify-content: flex-end;
