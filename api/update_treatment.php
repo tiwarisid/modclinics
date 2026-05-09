@@ -23,6 +23,7 @@ try {
             procedure_notes = ?,
             prescribed_medicines = ?,
             amount = ?,
+            amount_paid = ?,
             payment_status = ?,
             next_followup_date = ?
         WHERE id = ?
@@ -35,6 +36,7 @@ try {
         $_POST['procedure_notes'],
         $_POST['prescribed_medicines'],
         $_POST['amount'],
+        $_POST['amount_paid'] ?? 0,
         $_POST['payment_status'],
         $_POST['next_followup_date'],
         $id,

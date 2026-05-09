@@ -12,6 +12,7 @@
 
 <script>
     let editingPatientId = null;
+    let isConvertingFollowup = false;
 function escapeHtml(text) {
     const div = document.createElement("div");
     div.innerText = text;
@@ -147,7 +148,6 @@ function renderDashboard() {
                 <div class="panel">
                     <div class="panel-header">
                         <div class="panel-title">Today's Appointments</div>
-                        <button class="small-btn primary" onclick="renderSection('appointments')">View All</button>
                     </div>
                     <div class="table-wrap">
                         <table class="patients-table">
@@ -155,12 +155,13 @@ function renderDashboard() {
                                 <tr>
                                     <th>Time</th>
                                     <th>Patient</th>
+                                    <th>Phone</th>
                                     <th>Status</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
                             <tbody id="todayAppointmentsTable">
-                                <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+                                <tr><td colspan="5" class="empty-state">Loading...</td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -171,7 +172,6 @@ function renderDashboard() {
                 <div class="panel">
                     <div class="panel-header">
                         <div class="panel-title">Follow-up Patients</div>
-                        <button class="small-btn primary" onclick="renderSection('treatments')">View All</button>
                     </div>
                     <div class="table-wrap">
                         <table class="patients-table">
@@ -179,7 +179,7 @@ function renderDashboard() {
                                 <tr>
                                     <th>Patient</th>
                                     <th>Follow-up Date</th>
-                                    <th>Treatment</th>
+                                    <th>Phone</th>
                                     <th>Actions</th>
                                 </tr>
                             </thead>
@@ -256,7 +256,7 @@ function loadTodayAppointments() {
         .then(res => res.json())
         .then(data => {
             if (!data.length) {
-                tbody.innerHTML = '<tr><td colspan="4" class="empty-state">No appointments today</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" class="empty-state">No appointments today</td></tr>';
                 return;
             }
 
@@ -264,17 +264,17 @@ function loadTodayAppointments() {
                 <tr>
                     <td>${formatTime(a.appointment_datetime)}</td>
                     <td><strong>${escapeHtml(a.full_name)}</strong></td>
+                    <td>${escapeHtml(a.phone || 'N/A')}</td>
                     <td><span class="status-badge status-${a.status}">${escapeHtml(a.status)}</span></td>
                     <td>
-                        <button class="small-btn" onclick="editAppointment(${JSON.stringify(a)})">Edit</button>
-                        <button class="small-btn" onclick="viewAppointment(${a.id})">View</button>
+                        <button class="small-btn" onclick="editAppointment(${a.id})">Edit</button>
                     </td>
                 </tr>
             `).join('');
         })
         .catch(err => {
             console.error('Error loading today appointments:', err);
-            tbody.innerHTML = '<tr><td colspan="4" class="empty-state">Error loading appointments</td></tr>';
+            tbody.innerHTML = '<tr><td colspan="5" class="empty-state">Error loading appointments</td></tr>';
         });
 }
 
@@ -293,10 +293,9 @@ function loadFollowupPatients() {
                 <tr>
                     <td><strong>${escapeHtml(p.full_name)}</strong></td>
                     <td>${formatDate(p.next_followup_date)}</td>
-                    <td>${escapeHtml(p.treatment_title || 'N/A')}</td>
+                    <td>${escapeHtml(p.phone || 'N/A')}</td>
                     <td>
-                        <button class="small-btn" onclick="viewPatient(${p.id})">View</button>
-                        <button class="small-btn primary" onclick="scheduleFollowup(${p.id})">Schedule</button>
+                        <button class="small-btn primary" onclick="scheduleFollowup(${p.id})">Convert to Appointment</button>
                     </td>
                 </tr>
             `).join('');
@@ -313,10 +312,17 @@ function scheduleFollowup(patientId) {
         .then(res => res.json())
         .then(patient => {
             editingAppointmentId = null;
-            document.getElementById("appointmentModalTitle").textContent = "Schedule Follow-up";
+            isConvertingFollowup = true; // Flag to track conversion
+            document.getElementById("appointmentModalTitle").textContent = "Convert to Appointment";
             document.getElementById("a_patient").value = patient.id;
-            document.getElementById("a_date").value = "";
-            document.getElementById("a_time").value = "09:00"; // Default to 9 AM
+
+            // Set default date to tomorrow and time to 9 AM
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            const tomorrowStr = tomorrow.toISOString().split('T')[0];
+
+            document.getElementById("a_date").value = tomorrowStr;
+            document.getElementById("a_time").value = "09:00";
             document.getElementById("a_notes").value = "Follow-up appointment";
             document.getElementById("a_status").value = "scheduled";
 
@@ -695,16 +701,20 @@ function loadAppointments() {
 function openAddAppointment() {
 
     editingAppointmentId = null;
+    isConvertingFollowup = false;
 
     document.getElementById("appointmentModalTitle").textContent = "Add Appointment";
     document.getElementById("a_patient").value = "";
-    document.getElementById("a_date").value = "";
+    
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("a_date").value = today;
+    
     document.getElementById("a_time").value = "09:00"; // Default to 9 AM
     document.getElementById("a_notes").value = "";
     document.getElementById("a_status").value = "scheduled";
 
     // Set minimum date to today
-    const today = new Date().toISOString().split('T')[0];
     document.getElementById("a_date").min = today;
 
     document.getElementById("appointmentModal").style.display = "flex";
@@ -714,37 +724,57 @@ function openAddAppointment() {
 
 /* ================= EDIT ================= */
 
-function editAppointment(appointment) {
-    console.log(appointment);
-editingAppointmentId = appointment.id;
+function editAppointment(appointmentId) {
+    console.log('editAppointment called with ID:', appointmentId);
 
-    document.getElementById("appointmentModalTitle").textContent = "Edit Appointment";
+    // Fetch appointment data
+    fetch('api/get_appointment.php?id=' + appointmentId)
+        .then(res => res.json())
+        .then(appointment => {
+            console.log('Fetched appointment:', appointment);
+            editingAppointmentId = appointment.id;
 
-    // Split datetime into date and time
-    const datetime = appointment.appointment_datetime;
-    if (datetime) {
-        const [date, time] = datetime.split(' ');
-        document.getElementById("a_date").value = date;
-        document.getElementById("a_time").value = time ? time.slice(0, 5) : "09:00";
-    } else {
-        document.getElementById("a_date").value = "";
-        document.getElementById("a_time").value = "09:00";
-    }
+            document.getElementById("appointmentModalTitle").textContent = "Edit Appointment";
 
-document.getElementById("a_notes").value =
-    appointment.notes || "";
+            // Parse datetime - handle different formats
+            const datetime = appointment.appointment_datetime;
+            if (datetime) {
+                // Try to parse as "YYYY-MM-DD HH:MM:SS" format
+                const dateTimeParts = datetime.split(' ');
+                if (dateTimeParts.length >= 2) {
+                    document.getElementById("a_date").value = dateTimeParts[0];
+                    document.getElementById("a_time").value = dateTimeParts[1] ? dateTimeParts[1].slice(0, 5) : "09:00";
+                } else {
+                    // Fallback: try to parse as ISO format
+                    const dateObj = new Date(datetime);
+                    if (!isNaN(dateObj.getTime())) {
+                        document.getElementById("a_date").value = dateObj.toISOString().split('T')[0];
+                        document.getElementById("a_time").value = dateObj.toTimeString().slice(0, 5);
+                    } else {
+                        document.getElementById("a_date").value = "";
+                        document.getElementById("a_time").value = "09:00";
+                    }
+                }
+            } else {
+                document.getElementById("a_date").value = "";
+                document.getElementById("a_time").value = "09:00";
+            }
 
-document.getElementById("a_status").value =
-    appointment.status || "scheduled";
+            document.getElementById("a_notes").value = appointment.notes || "";
+            document.getElementById("a_status").value = appointment.status || "scheduled";
 
-    // Set minimum date to today
-    const today = new Date().toISOString().split('T')[0];
-    document.getElementById("a_date").min = today;
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById("a_date").min = today;
 
-document.getElementById("appointmentModal").style.display = "flex";
+            document.getElementById("appointmentModal").style.display = "flex";
 
-loadPatientOptions(appointment.patient_id);
-
+            loadPatientOptions(appointment.patient_id);
+        })
+        .catch(err => {
+            console.error('Error fetching appointment:', err);
+            alert('Error loading appointment data');
+        });
 }
 
 /* ================= CLOSE ================= */
@@ -752,6 +782,7 @@ loadPatientOptions(appointment.patient_id);
 function closeAppointmentModal() {
 
     document.getElementById("appointmentModal").style.display = "none";
+    isConvertingFollowup = false; // Reset flag when modal is closed
 
 }
 
@@ -810,7 +841,23 @@ function saveAppointment() {
 
             closeAppointmentModal();
 
-            loadAppointments();
+            // Show success message for follow-up conversion
+            if (isConvertingFollowup) {
+                alert("Follow-up successfully converted to appointment!");
+                isConvertingFollowup = false; // Reset flag
+            }
+
+            // Refresh dashboard data if on dashboard
+            if (document.getElementById('todayAppointmentsTable')) {
+                loadDashboardStats();
+                loadTodayAppointments();
+                loadFollowupPatients();
+            }
+
+            // Refresh appointments data if on appointments page
+            if (document.getElementById('appointmentsTableBody')) {
+                loadAppointments();
+            }
 
         } else {
 
@@ -1015,7 +1062,7 @@ function renderTreatments() {
                             <th>Patient</th>
                             <th>Treatment</th>
                             <th>Diagnosis</th>
-                            <th>Amount</th>
+                            <th>Payment</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -1097,6 +1144,9 @@ function loadTreatments() {
 
                 <td>
                     ₹${escapeHtml(t.amount || '0')}
+                    ${t.amount_paid ? `<br><small class="text-muted">Paid: ₹${escapeHtml(t.amount_paid)}</small>` : ''}
+                    ${t.amount && t.amount_paid && (parseFloat(t.amount) - parseFloat(t.amount_paid)) > 0 ? 
+                        `<br><small class="text-warning">Pending: ₹${(parseFloat(t.amount) - parseFloat(t.amount_paid)).toFixed(2)}</small>` : ''}
                 </td>
 
                 <td>
@@ -1128,6 +1178,24 @@ function loadTreatments() {
     });
 }
 
+function calculatePendingAmount() {
+    const total = parseFloat(document.getElementById("t_amount").value) || 0;
+    const paid = parseFloat(document.getElementById("t_amount_paid").value) || 0;
+    const pending = Math.max(0, total - paid);
+    
+    document.getElementById("t_amount_pending").value = pending.toFixed(2);
+    
+    // Auto-update payment status based on amounts
+    const statusSelect = document.getElementById("t_payment_status");
+    if (paid === 0) {
+        statusSelect.value = "pending";
+    } else if (paid >= total) {
+        statusSelect.value = "paid";
+    } else {
+        statusSelect.value = "partial";
+    }
+}
+
 function openAddTreatment() {
     loadPatientsDropdown();
     editingTreatmentId = null;
@@ -1138,6 +1206,8 @@ function openAddTreatment() {
     document.getElementById("t_notes").value = "";
     document.getElementById("t_medicines").value = "";
     document.getElementById("t_amount").value = "";
+    document.getElementById("t_amount_paid").value = "";
+    document.getElementById("t_amount_pending").value = "";
     document.getElementById("t_payment_status").value = "pending";
     document.getElementById("t_followup").value = "";
 
@@ -1164,6 +1234,15 @@ function editTreatment(treatment) {
 
     document.getElementById("t_amount").value =
         treatment.amount || "";
+
+    document.getElementById("t_amount_paid").value =
+        treatment.amount_paid || "";
+
+    // Calculate pending amount
+    const total = parseFloat(treatment.amount) || 0;
+    const paid = parseFloat(treatment.amount_paid) || 0;
+    const pending = Math.max(0, total - paid);
+    document.getElementById("t_amount_pending").value = pending.toFixed(2);
 
     document.getElementById("t_payment_status").value =
         treatment.payment_status || "pending";
@@ -1199,6 +1278,9 @@ function saveTreatment() {
     const amount =
         document.getElementById("t_amount").value.trim();
 
+    const amount_paid =
+        document.getElementById("t_amount_paid").value.trim();
+
     const payment_status =
         document.getElementById("t_payment_status").value;
 
@@ -1220,6 +1302,7 @@ function saveTreatment() {
     formData.append("procedure_notes", procedure_notes);
     formData.append("prescribed_medicines", prescribed_medicines);
     formData.append("amount", amount);
+    formData.append("amount_paid", amount_paid);
     formData.append("payment_status", payment_status);
     formData.append("next_followup_date", next_followup_date);
 
@@ -1457,7 +1540,25 @@ fetch("api/patients.php")
         <input
             type="number"
             id="t_amount"
-            placeholder="Amount"
+            placeholder="Total Amount"
+            step="0.01"
+            oninput="calculatePendingAmount()"
+        >
+
+        <input
+            type="number"
+            id="t_amount_paid"
+            placeholder="Amount Paid"
+            step="0.01"
+            oninput="calculatePendingAmount()"
+        >
+
+        <input
+            type="number"
+            id="t_amount_pending"
+            placeholder="Amount Pending"
+            step="0.01"
+            readonly
         >
 
         <select id="t_payment_status">

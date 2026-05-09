@@ -31,10 +31,13 @@ try {
     $appointment_time = strtotime($appointment_datetime);
     $current_time = time();
 
-    if ($appointment_time <= $current_time) {
+    // Allow appointments today if they're at least 1 hour from now
+    $min_future_time = strtotime('+1 hour');
+
+    if ($appointment_time < $min_future_time) {
         echo json_encode([
             'success' => false,
-            'error' => 'Cannot schedule appointments in the past'
+            'error' => 'Appointments must be scheduled at least 1 hour from now'
         ]);
         exit;
     }

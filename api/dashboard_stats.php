@@ -54,24 +54,23 @@ try {
     $stmt->execute([$clinic_id, $start_date, $end_date]);
     $stats['appointments_count'] = $stmt->fetch()['count'];
     
-    // Collections (total amount from treatments paid/partial on selected date/period)
+    // Collections (total amount paid from treatments on selected date/period)
     $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(CAST(amount AS DECIMAL(10,2))), 0) as total
+        SELECT COALESCE(SUM(CAST(amount_paid AS DECIMAL(10,2))), 0) as total
         FROM treatments
         WHERE clinic_id = ?
         AND created_at BETWEEN ? AND ?
-        AND payment_status IN ('paid', 'partial')
     ");
     $stmt->execute([$clinic_id, $start_date, $end_date]);
     $stats['collections'] = floatval($stmt->fetch()['total']);
     
-    // Additional: Pending amount
+    // Pending amount (total amount - amount paid for all treatments on selected date/period)
     $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(CAST(amount AS DECIMAL(10,2))), 0) as total
+        SELECT COALESCE(SUM(CAST(amount AS DECIMAL(10,2)) - CAST(amount_paid AS DECIMAL(10,2))), 0) as total
         FROM treatments
         WHERE clinic_id = ?
         AND created_at BETWEEN ? AND ?
-        AND payment_status = 'pending'
+        AND (CAST(amount AS DECIMAL(10,2)) - CAST(amount_paid AS DECIMAL(10,2))) > 0
     ");
     $stmt->execute([$clinic_id, $start_date, $end_date]);
     $stats['pending_amount'] = floatval($stmt->fetch()['total']);

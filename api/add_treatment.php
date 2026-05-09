@@ -19,6 +19,7 @@ try {
     $procedure_notes = $_POST['procedure_notes'];
     $prescribed_medicines = $_POST['prescribed_medicines'];
     $amount = $_POST['amount'];
+    $amount_paid = $_POST['amount_paid'] ?? 0;
     $payment_status = $_POST['payment_status'];
     $next_followup_date = $_POST['next_followup_date'];
 
@@ -31,10 +32,11 @@ try {
             procedure_notes,
             prescribed_medicines,
             amount,
+            amount_paid,
             payment_status,
             next_followup_date
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
@@ -45,6 +47,7 @@ try {
         $procedure_notes,
         $prescribed_medicines,
         $amount,
+        $amount_paid,
         $payment_status,
         $next_followup_date
     ]);
