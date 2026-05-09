@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db.php';
+require_once '../../config/db.php';
 
 if (!isset($_SESSION['clinic_id'])) {
     http_response_code(401);
@@ -12,7 +12,7 @@ $clinic_id = $_SESSION['clinic_id'];
 
 try {
     $stmt = $pdo->prepare("
-        SELECT DISTINCT p.name, p.phone, t.followup_date
+        SELECT DISTINCT p.full_name AS name, p.phone, t.followup_date
         FROM treatments t
         JOIN patients p ON t.patient_id = p.id
         WHERE t.clinic_id = ? AND t.followup_date IS NOT NULL

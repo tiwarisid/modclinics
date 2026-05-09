@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db.php';
+require_once '../../config/db.php';
 
 if (!isset($_SESSION['clinic_id'])) {
     http_response_code(401);
@@ -19,10 +19,10 @@ if (empty($message)) {
 
 try {
     $stmt = $pdo->prepare("
-        SELECT name, phone
+        SELECT full_name AS name, phone
         FROM patients
         WHERE clinic_id = ? AND phone IS NOT NULL AND phone != ''
-        ORDER BY name
+        ORDER BY full_name
     ");
     $stmt->execute([$clinic_id]);
     $patients = $stmt->fetchAll(PDO::FETCH_ASSOC);

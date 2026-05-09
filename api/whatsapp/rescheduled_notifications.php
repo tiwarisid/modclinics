@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db.php';
+require_once '../../config/db.php';
 
 if (!isset($_SESSION['clinic_id'])) {
     http_response_code(401);
@@ -13,7 +13,7 @@ $clinic_id = $_SESSION['clinic_id'];
 try {
     // Get appointments rescheduled today
     $stmt = $pdo->prepare("
-        SELECT a.*, p.name, p.phone
+        SELECT a.*, p.full_name AS name, p.phone
         FROM appointments a
         JOIN patients p ON a.patient_id = p.id
         WHERE a.clinic_id = ? AND DATE(a.updated_at) = CURDATE()
@@ -25,7 +25,7 @@ try {
 
     $messages = [];
     foreach ($appointments as $appointment) {
-        $time = date('g:i A', strtotime($appointment['appointment_time']));
+        $time = date('g:i A', strtotime($appointment['appointment_datetime']));
         $message = "Your appointment has been moved to {$time}.";
         $messages[] = [
             'phone' => $appointment['phone'],

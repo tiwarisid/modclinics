@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once '../config/db.php';
+require_once '../../config/db.php';
 
 if (!isset($_SESSION['clinic_id'])) {
     http_response_code(401);
@@ -12,19 +12,19 @@ $clinic_id = $_SESSION['clinic_id'];
 
 try {
     $stmt = $pdo->prepare("
-        SELECT a.*, p.name, p.phone
+        SELECT a.*, p.full_name AS name, p.phone
         FROM appointments a
         JOIN patients p ON a.patient_id = p.id
-        WHERE a.clinic_id = ? AND DATE(a.appointment_date) = CURDATE()
+        WHERE a.clinic_id = ? AND DATE(a.appointment_datetime) = CURDATE()
         AND a.status = 'confirmed'
-        ORDER BY a.appointment_time
+        ORDER BY a.appointment_datetime
     ");
     $stmt->execute([$clinic_id]);
     $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $messages = [];
     foreach ($appointments as $appointment) {
-        $time = date('g:i A', strtotime($appointment['appointment_time']));
+        $time = date('g:i A', strtotime($appointment['appointment_datetime']));
         $message = "Your appointment is confirmed for today at {$time}.";
         $messages[] = [
             'phone' => $appointment['phone'],
