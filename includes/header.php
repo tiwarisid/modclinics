@@ -491,6 +491,43 @@ body {
     justify-content: flex-end;
     gap: 8px;
 }
+
+/* ===== WhatsApp Message Cards ===== */
+.message-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.message-card:hover {
+    border-color: #25d366;
+    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.15);
+    transform: translateY(-2px);
+}
+
+.message-card i {
+    font-size: 32px;
+    color: #25d366;
+    margin-bottom: 16px;
+}
+
+.message-card h3 {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 8px;
+}
+
+.message-card p {
+    color: #6b7280;
+    font-size: 14px;
+    line-height: 1.5;
+}
 </style>
 
 </head>

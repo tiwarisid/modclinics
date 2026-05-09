@@ -31,6 +31,8 @@ function renderSection(section) {
         renderTreatments();
     } else if (section === "users") {
         renderUsers();
+    } else if (section === "whatsapp") {
+        renderWhatsApp();
     }
 }
 
@@ -1664,6 +1666,151 @@ function deleteUser(id) {
         } else {
             alert(res.message || "Delete failed");
         }
+    });
+}
+
+/* ================= WHATSAPP ================= */
+
+function renderWhatsApp() {
+    const contentArea = document.getElementById("contentArea");
+
+    contentArea.innerHTML = `
+        <div class="dashboard-header">
+            <div>
+                <h2>WhatsApp Messages</h2>
+                <p class="dashboard-subtitle">
+                    Send automated WhatsApp messages to patients
+                </p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    Message Types
+                </div>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; padding: 20px;">
+                <div class="message-card" onclick="sendAppointmentConfirmations()">
+                    <i class="fa-solid fa-check-circle"></i>
+                    <h3>Appointment Confirmations</h3>
+                    <p>Send confirmation messages for today's appointments</p>
+                </div>
+
+                <div class="message-card" onclick="sendAppointmentReminders()">
+                    <i class="fa-solid fa-clock"></i>
+                    <h3>Appointment Reminders</h3>
+                    <p>Send reminders for appointments in next 3-4 hours</p>
+                </div>
+
+                <div class="message-card" onclick="sendFollowupReminders()">
+                    <i class="fa-solid fa-calendar-check"></i>
+                    <h3>Follow-up Reminders</h3>
+                    <p>Send reminders for due follow-ups</p>
+                </div>
+
+                <div class="message-card" onclick="sendRescheduledNotifications()">
+                    <i class="fa-solid fa-calendar-alt"></i>
+                    <h3>Rescheduled Appointments</h3>
+                    <p>Send notifications for rescheduled appointments</p>
+                </div>
+
+                <div class="message-card" onclick="sendCancellationNotifications()">
+                    <i class="fa-solid fa-times-circle"></i>
+                    <h3>Cancelled Appointments</h3>
+                    <p>Send notifications for cancelled appointments</p>
+                </div>
+
+                <div class="message-card" onclick="openCustomMessageModal()">
+                    <i class="fa-solid fa-envelope"></i>
+                    <h3>Custom Message</h3>
+                    <p>Send custom message to all patients</p>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function sendAppointmentConfirmations() {
+    fetch('api/whatsapp/appointment_confirmations.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No appointments to confirm today');
+                return;
+            }
+            openWhatsAppLinks(data, 'confirmation');
+        });
+}
+
+function sendAppointmentReminders() {
+    fetch('api/whatsapp/appointment_reminders.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No upcoming appointments in next 3-4 hours');
+                return;
+            }
+            openWhatsAppLinks(data, 'reminder');
+        });
+}
+
+function sendFollowupReminders() {
+    fetch('api/whatsapp/followup_reminders.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No follow-ups due');
+                return;
+            }
+            openWhatsAppLinks(data, 'followup');
+        });
+}
+
+function sendRescheduledNotifications() {
+    fetch('api/whatsapp/rescheduled_notifications.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No rescheduled appointments');
+                return;
+            }
+            openWhatsAppLinks(data, 'rescheduled');
+        });
+}
+
+function sendCancellationNotifications() {
+    fetch('api/whatsapp/cancelled_notifications.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No cancelled appointments');
+                return;
+            }
+            openWhatsAppLinks(data, 'cancelled');
+        });
+}
+
+function openCustomMessageModal() {
+    const message = prompt('Enter your custom message:');
+    if (!message) return;
+
+    fetch('api/whatsapp/custom_message.php?message=' + encodeURIComponent(message))
+        .then(res => res.json())
+        .then(data => {
+            if (data.length === 0) {
+                alert('No patients found');
+                return;
+            }
+            openWhatsAppLinks(data, 'custom');
+        });
+}
+
+function openWhatsAppLinks(data, type) {
+    data.forEach(item => {
+        const url = `https://wa.me/91${item.phone}?text=${encodeURIComponent(item.message)}`;
+        window.open(url, '_blank');
     });
 }
 

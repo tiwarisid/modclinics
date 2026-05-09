@@ -28,7 +28,10 @@
         <span>Treatments</span>
     </div>
 
-    
+    <div class="menu-item" data-section="whatsapp">
+        <i class="fa-brands fa-whatsapp"></i>
+        <span>WhatsApp</span>
+    </div>
 
     
 
