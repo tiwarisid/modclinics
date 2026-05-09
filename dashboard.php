@@ -313,10 +313,17 @@ function scheduleFollowup(patientId) {
         .then(res => res.json())
         .then(patient => {
             editingAppointmentId = null;
+            document.getElementById("appointmentModalTitle").textContent = "Schedule Follow-up";
             document.getElementById("a_patient").value = patient.id;
-            document.getElementById("a_datetime").value = "";
+            document.getElementById("a_date").value = "";
+            document.getElementById("a_time").value = "09:00"; // Default to 9 AM
             document.getElementById("a_notes").value = "Follow-up appointment";
             document.getElementById("a_status").value = "scheduled";
+
+            // Set minimum date to today
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById("a_date").min = today;
+
             document.getElementById("appointmentModal").style.display = "flex";
             loadPatientOptions(patient.id);
         });
@@ -689,10 +696,16 @@ function openAddAppointment() {
 
     editingAppointmentId = null;
 
+    document.getElementById("appointmentModalTitle").textContent = "Add Appointment";
     document.getElementById("a_patient").value = "";
-    document.getElementById("a_datetime").value = "";
+    document.getElementById("a_date").value = "";
+    document.getElementById("a_time").value = "09:00"; // Default to 9 AM
     document.getElementById("a_notes").value = "";
     document.getElementById("a_status").value = "scheduled";
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("a_date").min = today;
 
     document.getElementById("appointmentModal").style.display = "flex";
 
@@ -705,16 +718,28 @@ function editAppointment(appointment) {
     console.log(appointment);
 editingAppointmentId = appointment.id;
 
-document.getElementById("a_datetime").value =
-    appointment.appointment_datetime
-        ?.replace(" ", "T")
-        ?.slice(0, 16) || "";
+    document.getElementById("appointmentModalTitle").textContent = "Edit Appointment";
+
+    // Split datetime into date and time
+    const datetime = appointment.appointment_datetime;
+    if (datetime) {
+        const [date, time] = datetime.split(' ');
+        document.getElementById("a_date").value = date;
+        document.getElementById("a_time").value = time ? time.slice(0, 5) : "09:00";
+    } else {
+        document.getElementById("a_date").value = "";
+        document.getElementById("a_time").value = "09:00";
+    }
 
 document.getElementById("a_notes").value =
     appointment.notes || "";
 
 document.getElementById("a_status").value =
     appointment.status || "scheduled";
+
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("a_date").min = today;
 
 document.getElementById("appointmentModal").style.display = "flex";
 
@@ -737,8 +762,11 @@ function saveAppointment() {
     const patientId =
         document.getElementById("a_patient").value;
 
-    const datetime =
-        document.getElementById("a_datetime").value;
+    const date =
+        document.getElementById("a_date").value;
+
+    const time =
+        document.getElementById("a_time").value;
 
     const notes =
         document.getElementById("a_notes").value;
@@ -746,12 +774,15 @@ function saveAppointment() {
     const status =
         document.getElementById("a_status").value;
 
-    if (!patientId || !datetime) {
+    if (!patientId || !date || !time) {
 
-        alert("Patient and appointment time are required");
+        alert("Patient, date and time are required");
 
         return;
     }
+
+    // Combine date and time into datetime string
+    const datetime = date + " " + time + ":00";
 
     const formData = new FormData();
 
@@ -783,14 +814,14 @@ function saveAppointment() {
 
         } else {
 
-            alert("Operation failed");
+            alert("Error: " + (res.error || "Operation failed"));
 
         }
 
     })
     .catch(() => {
 
-        alert("Error");
+        alert("Error: Network error");
 
     });
 }
@@ -1479,16 +1510,30 @@ fetch("api/patients.php")
 
     <div class="modal-content">
 
-        <h3>Add Appointment</h3>
+        <h3 id="appointmentModalTitle">Add Appointment</h3>
 
         <select id="a_patient">
             <option value="">Select Patient</option>
         </select>
 
-        <input
-            type="datetime-local"
-            id="a_datetime"
-        >
+        <div style="display: flex; gap: 8px; align-items: center;">
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;">Date</label>
+                <input
+                    type="date"
+                    id="a_date"
+                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;"
+                >
+            </div>
+            <div style="flex: 1;">
+                <label style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;">Time</label>
+                <input
+                    type="time"
+                    id="a_time"
+                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;"
+                >
+            </div>
+        </div>
 
         <select id="a_status">
             <option value="scheduled">Scheduled</option>

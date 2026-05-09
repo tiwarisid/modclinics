@@ -424,10 +424,21 @@ body {
     gap: 10px;
 }
 
-.modal-content input {
+.modal-content input[type="date"],
+.modal-content input[type="time"] {
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.modal-content input[type="date"]:focus,
+.modal-content input[type="time"]:focus {
+    outline: none;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .modal-content select {
