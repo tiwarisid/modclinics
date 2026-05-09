@@ -18,7 +18,8 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #ffffff;
+    background: radial-gradient(circle at top, rgba(37, 99, 235, 0.14), transparent 35%),
+                linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
 }
 
 /* Container */
@@ -43,10 +44,11 @@ body {
 
 /* Card */
 .card {
-    background: white;
+    background: rgba(255, 255, 255, 0.98);
     padding: 32px;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.08);
 }
 
 /* Title */
@@ -72,14 +74,16 @@ label {
 input {
     width: 100%;
     padding: 11px;
-    border-radius: 6px;
+    border-radius: 10px;
     border: 1px solid #d1d5db;
     font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus {
     outline: none;
     border-color: #2563EB;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
 /* Button */
@@ -89,10 +93,12 @@ input:focus {
     background: #2563EB;
     color: white;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     font-size: 14px;
     cursor: pointer;
     margin-top: 10px;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
 }
 
 .login-btn:hover {

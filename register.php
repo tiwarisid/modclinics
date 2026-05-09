@@ -14,11 +14,12 @@
 }
 
 body {
-    height: 100vh;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #ffffff;
+    background: radial-gradient(circle at top, rgba(37, 99, 235, 0.14), transparent 35%),
+                linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
 }
 
 /* Logo */
@@ -30,7 +31,7 @@ body {
 
 .logo img {
     height: 52px;
-    
+    width: auto;
     display: block;
 }
 
@@ -43,10 +44,11 @@ body {
 
 /* Card */
 .card {
-    background: #fff;
+    background: rgba(255, 255, 255, 0.98);
     padding: 32px;
-    border-radius: 10px;
-    box-shadow: 0 10px 30px rgba(0,0,0,0.06);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08);
+    border: 1px solid rgba(37, 99, 235, 0.08);
 }
 
 /* Title */
@@ -79,14 +81,16 @@ label {
 input {
     width: 100%;
     padding: 11px;
-    border-radius: 6px;
+    border-radius: 10px;
     border: 1px solid #d1d5db;
     font-size: 14px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 input:focus {
     outline: none;
     border-color: #2563EB;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
 }
 
 /* Button */
@@ -96,13 +100,16 @@ input:focus {
     background: #2563EB;
     color: white;
     border: none;
-    border-radius: 6px;
+    border-radius: 8px;
     margin-top: 10px;
     cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
 }
 
 .btn:hover {
     background: #1D4ED8;
+    transform: translateY(-1px);
 }
 
 /* Footer */
@@ -155,85 +162,60 @@ input:focus {
 
 <div class="container">
     <div class="card">
-    <!DOCTYPE html>
+        <div class="title">Create your account</div>
 
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Etu Clinic Signup</title>
+        <!-- Error handling -->
+        <?php if (isset($_GET['error'])): ?>
+            <div style="color:red; text-align:center; margin-bottom:10px;">
+                <?php
+                    if ($_GET['error'] == 1) echo "Invalid input or weak password";
+                    if ($_GET['error'] == 2) echo "Email already registered";
+                ?>
+            </div>
+        <?php endif; ?>
 
-<style>
-/* (your CSS unchanged) */
-</style>
+        <form action="auth/register.php" method="POST">
 
-</head>
+            <div class="row">
+                <div class="input-group">
+                    <label>First name</label>
+                    <input type="text" name="first_name" placeholder="John" required>
+                </div>
 
-<body>
-
-<a href="index.html" class="logo">
-    <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
-</a>
-
-<div class="container">
-   
-
-
-    <div class="title">Create your account</div>
-
-    <!-- Error handling -->
-    <?php if (isset($_GET['error'])): ?>
-        <div style="color:red; text-align:center; margin-bottom:10px;">
-            <?php
-                if ($_GET['error'] == 1) echo "Invalid input or weak password";
-                if ($_GET['error'] == 2) echo "Email already registered";
-            ?>
-        </div>
-    <?php endif; ?>
-
-    <form action="auth/register.php" method="POST">
-
-        <div class="row">
-            <div class="input-group">
-                <label>First name</label>
-                <input type="text" name="first_name" placeholder="John" required>
+                <div class="input-group">
+                    <label>Last name</label>
+                    <input type="text" name="last_name" placeholder="Doe" required>
+                </div>
             </div>
 
             <div class="input-group">
-                <label>Last name</label>
-                <input type="text" name="last_name" placeholder="Doe" required>
+                <label>Clinic Name</label>
+                <input type="text" name="clinic_name" placeholder="Enter your clinic name" required>
             </div>
+
+            <div class="input-group">
+                <label>Email</label>
+                <input type="email" name="email" placeholder="Enter your email" required>
+            </div>
+
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create password" required>
+            </div>
+
+            <button type="submit" class="btn">Get started</button>
+
+        </form>
+
+        <div class="footer">
+            <a href="login.php">Already have an account?</a>
         </div>
-        <div class="input-group">
-            <label>Clinic Name</label>
-            <input type="text" name="clinic_name" placeholder="Enter your clinic name" required>
-        </div> 
-        <div class="input-group">
-            <label>Email</label>    
-            <input type="email" name="email" placeholder="Enter your email" required>
+
+        <div class="legal">
+            By signing up, you agree to our Terms & Privacy Policy
         </div>
-
-        <div class="input-group">
-            <label>Password</label>
-            <input type="password" name="password" placeholder="Create password" required>
-        </div>
-
-        <button type="submit" class="btn">Get started</button>
-
-    </form>
-
-    <div class="footer">
-        <a href="login.php">Already have an account?</a>
     </div>
-
-    <div class="legal">
-        By signing up, you agree to our Terms & Privacy Policy
-    </div>
-
 </div>
-
-
-
 
 </body>
 </html>
