@@ -12,6 +12,8 @@
 
 <script>
     let editingPatientId = null;
+    let editingTreatmentId = null;
+    let editingUserId = null;
     let isConvertingFollowup = false;
 function escapeHtml(text) {
     const div = document.createElement("div");
@@ -27,6 +29,8 @@ function renderSection(section) {
         renderAppointments();
     } else if (section === "treatments") {
         renderTreatments();
+    } else if (section === "users") {
+        renderUsers();
     }
 }
 
@@ -1041,8 +1045,6 @@ fetch("api/patients.php")
 //Treatments
 /* ================= TREATMENTS ================= */
 
-let editingTreatmentId = null;
-
 function renderTreatments() {
 
     const contentArea = document.getElementById("contentArea");
@@ -1474,6 +1476,197 @@ function viewTreatment(id) {
         });
 }
 
+/* ================= USERS ================= */
+
+function renderUsers() {
+    const contentArea = document.getElementById("contentArea");
+
+    contentArea.innerHTML = `
+        <div class="dashboard-header">
+            <div>
+                <h2>Users</h2>
+                <p class="dashboard-subtitle">
+                    Manage clinic users
+                </p>
+            </div>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    Users List
+                </div>
+                <button class="small-btn primary" onclick="openAddUserModal()">
+                    + Add User
+                </button>
+            </div>
+
+            <div class="table-wrap">
+                <table class="patients-table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                Loading...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    loadUsers();
+}
+
+function loadUsers() {
+    const tbody = document.getElementById("usersTableBody");
+
+    fetch("api/users.php")
+        .then(res => res.json())
+        .then(data => {
+            if (!data.length) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="4" class="empty-state">
+                            No users found
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = data.map(u => `
+                <tr>
+                    <td><strong>${escapeHtml(u.first_name + ' ' + u.last_name)}</strong></td>
+                    <td>${escapeHtml(u.email)}</td>
+                    <td>${formatDate(u.created_at)}</td>
+                    <td>
+                        <button class="small-btn" onclick="editUser(${u.id})">Edit</button>
+                        <button class="small-btn" onclick="deleteUser(${u.id})">Delete</button>
+                    </td>
+                </tr>
+            `).join("");
+        })
+        .catch(err => {
+            console.error('Error loading users:', err);
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        Error loading users
+                </td>
+            </tr>
+            `;
+        });
+}
+
+function openAddUserModal() {
+    editingUserId = null;
+    document.getElementById("userModalTitle").textContent = "Add User";
+    document.getElementById("u_first_name").value = "";
+    document.getElementById("u_last_name").value = "";
+    document.getElementById("u_email").value = "";
+    document.getElementById("u_password").value = "";
+    document.getElementById("u_password").required = true;
+    document.getElementById("userModal").style.display = "flex";
+}
+
+function editUser(id) {
+    editingUserId = id;
+    document.getElementById("userModalTitle").textContent = "Edit User";
+
+    fetch("api/users.php")
+        .then(res => res.json())
+        .then(users => {
+            const user = users.find(u => u.id == id);
+            if (user) {
+                document.getElementById("u_first_name").value = user.first_name;
+                document.getElementById("u_last_name").value = user.last_name;
+                document.getElementById("u_email").value = user.email;
+                document.getElementById("u_password").value = "";
+                document.getElementById("u_password").required = false;
+                document.getElementById("userModal").style.display = "flex";
+            }
+        });
+}
+
+function closeUserModal() {
+    document.getElementById("userModal").style.display = "none";
+}
+
+function saveUser() {
+    const firstName = document.getElementById("u_first_name").value.trim();
+    const lastName = document.getElementById("u_last_name").value.trim();
+    const email = document.getElementById("u_email").value.trim();
+    const password = document.getElementById("u_password").value;
+
+    if (!firstName || !lastName || !email) {
+        alert("All fields are required");
+        return;
+    }
+
+    if (!editingUserId && (!password || password.length < 6)) {
+        alert("Password must be at least 6 characters");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("first_name", firstName);
+    formData.append("last_name", lastName);
+    formData.append("email", email);
+    if (password) {
+        formData.append("password", password);
+    }
+
+    const url = editingUserId ? "api/update_user.php" : "api/add_user.php";
+    if (editingUserId) {
+        formData.append("id", editingUserId);
+    }
+
+    fetch(url, {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.success) {
+            closeUserModal();
+            loadUsers();
+        } else {
+            alert(res.message || "Operation failed");
+        }
+    });
+}
+
+function deleteUser(id) {
+    if (!confirm("Are you sure you want to delete this user?")) {
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("id", id);
+
+    fetch("api/delete_user.php", {
+        method: "POST",
+        body: formData
+    })
+    .then(res => res.json())
+    .then(res => {
+        if (res.success) {
+            loadUsers();
+        } else {
+            alert(res.message || "Delete failed");
+        }
+    });
+}
+
 /* ================= HELPERS ================= */
 
 function formatDateTime(datetime) {
@@ -1706,5 +1899,20 @@ fetch("api/patients.php")
 
     </div>
 
+</div>
+<div id="userModal" class="modal" style="display:none;">
+    <div class="modal-content">
+        <h3 id="userModalTitle">Add User</h3>
+
+        <input type="text" id="u_first_name" placeholder="First Name" required>
+        <input type="text" id="u_last_name" placeholder="Last Name" required>
+        <input type="email" id="u_email" placeholder="Email" required>
+        <input type="password" id="u_password" placeholder="Password (leave empty to keep current)">
+
+        <div class="modal-actions">
+            <button class="small-btn primary" onclick="saveUser()">Save</button>
+            <button class="small-btn" onclick="closeUserModal()">Cancel</button>
+        </div>
+    </div>
 </div>
 <?php require 'includes/footer.php'; ?>
