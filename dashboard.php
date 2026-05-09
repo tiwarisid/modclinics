@@ -724,57 +724,79 @@ function openAddAppointment() {
 
 /* ================= EDIT ================= */
 
-function editAppointment(appointmentId) {
-    console.log('editAppointment called with ID:', appointmentId);
+function editAppointment(appointmentData) {
+    console.log('editAppointment called with:', appointmentData);
 
-    // Fetch appointment data
-    fetch('api/get_appointment.php?id=' + appointmentId)
-        .then(res => res.json())
-        .then(appointment => {
-            console.log('Fetched appointment:', appointment);
-            editingAppointmentId = appointment.id;
+    // Handle both cases: appointment ID (from dashboard) or full object (from appointments page)
+    let appointmentId;
+    let appointment;
 
-            document.getElementById("appointmentModalTitle").textContent = "Edit Appointment";
+    if (typeof appointmentData === 'number' || typeof appointmentData === 'string') {
+        // From dashboard - we have an ID, need to fetch data
+        appointmentId = appointmentData;
+    } else {
+        // From appointments page - we have the full object
+        appointment = appointmentData;
+        appointmentId = appointment.id;
+    }
 
-            // Parse datetime - handle different formats
-            const datetime = appointment.appointment_datetime;
-            if (datetime) {
-                // Try to parse as "YYYY-MM-DD HH:MM:SS" format
-                const dateTimeParts = datetime.split(' ');
-                if (dateTimeParts.length >= 2) {
-                    document.getElementById("a_date").value = dateTimeParts[0];
-                    document.getElementById("a_time").value = dateTimeParts[1] ? dateTimeParts[1].slice(0, 5) : "09:00";
-                } else {
-                    // Fallback: try to parse as ISO format
-                    const dateObj = new Date(datetime);
-                    if (!isNaN(dateObj.getTime())) {
-                        document.getElementById("a_date").value = dateObj.toISOString().split('T')[0];
-                        document.getElementById("a_time").value = dateObj.toTimeString().slice(0, 5);
-                    } else {
-                        document.getElementById("a_date").value = "";
-                        document.getElementById("a_time").value = "09:00";
-                    }
-                }
+    document.getElementById("appointmentModalTitle").textContent = "Edit Appointment";
+
+    if (appointment) {
+        // Use the provided appointment data
+        populateAppointmentForm(appointment);
+    } else {
+        // Fetch appointment data from API
+        fetch('api/get_appointment.php?id=' + appointmentId)
+            .then(res => res.json())
+            .then(fetchedAppointment => {
+                console.log('Fetched appointment:', fetchedAppointment);
+                populateAppointmentForm(fetchedAppointment);
+            })
+            .catch(err => {
+                console.error('Error fetching appointment:', err);
+                alert('Error loading appointment data');
+            });
+    }
+}
+
+function populateAppointmentForm(appointment) {
+    editingAppointmentId = appointment.id;
+
+    // Parse datetime - handle different formats
+    const datetime = appointment.appointment_datetime;
+    if (datetime) {
+        // Try to parse as "YYYY-MM-DD HH:MM:SS" format
+        const dateTimeParts = datetime.split(' ');
+        if (dateTimeParts.length >= 2) {
+            document.getElementById("a_date").value = dateTimeParts[0];
+            document.getElementById("a_time").value = dateTimeParts[1] ? dateTimeParts[1].slice(0, 5) : "09:00";
+        } else {
+            // Fallback: try to parse as ISO format
+            const dateObj = new Date(datetime);
+            if (!isNaN(dateObj.getTime())) {
+                document.getElementById("a_date").value = dateObj.toISOString().split('T')[0];
+                document.getElementById("a_time").value = dateObj.toTimeString().slice(0, 5);
             } else {
                 document.getElementById("a_date").value = "";
                 document.getElementById("a_time").value = "09:00";
             }
+        }
+    } else {
+        document.getElementById("a_date").value = "";
+        document.getElementById("a_time").value = "09:00";
+    }
 
-            document.getElementById("a_notes").value = appointment.notes || "";
-            document.getElementById("a_status").value = appointment.status || "scheduled";
+    document.getElementById("a_notes").value = appointment.notes || "";
+    document.getElementById("a_status").value = appointment.status || "scheduled";
 
-            // Set minimum date to today
-            const today = new Date().toISOString().split('T')[0];
-            document.getElementById("a_date").min = today;
+    // Set minimum date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById("a_date").min = today;
 
-            document.getElementById("appointmentModal").style.display = "flex";
+    document.getElementById("appointmentModal").style.display = "flex";
 
-            loadPatientOptions(appointment.patient_id);
-        })
-        .catch(err => {
-            console.error('Error fetching appointment:', err);
-            alert('Error loading appointment data');
-        });
+    loadPatientOptions(appointment.patient_id);
 }
 
 /* ================= CLOSE ================= */
