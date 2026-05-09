@@ -1684,6 +1684,39 @@ function renderWhatsApp() {
             </div>
         </div>
 
+        <!-- Settings Panel -->
+        <div class="panel">
+            <div class="panel-header">
+                <div class="panel-title">
+                    <i class="fa-solid fa-cog"></i> Settings
+                </div>
+            </div>
+            <div style="padding: 20px;">
+                <div>
+                    <label style="display: block; font-weight: 500; margin-bottom: 8px; color: #374151;">
+                        Your WhatsApp Number
+                    </label>
+                    <div style="display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: start;">
+                        <div>
+                            <input type="text" id="whatsappNumber" placeholder="Enter 10-digit mobile number (e.g., 9876543210)"
+                                   style="width: 100%; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px;"
+                                   maxlength="10" pattern="[6-9][0-9]{9}">
+                            <small style="color: #6b7280; font-size: 12px; margin-top: 4px; display: block;">
+                                Messages will be sent from this WhatsApp number. Make sure this number is linked to WhatsApp Business.
+                            </small>
+                        </div>
+                        <button onclick="saveWhatsAppSettings()" class="primary-btn" style="padding: 10px 20px; height: 42px;">
+                            <i class="fa-solid fa-save"></i> Save
+                        </button>
+                    </div>
+                </div>
+                <div id="settingsStatus" style="margin-top: 12px; font-size: 14px;"></div>
+                <div id="currentNumberDisplay" style="margin-top: 12px; padding: 12px; background: #f3f4f6; border-radius: 6px; font-size: 14px;">
+                    <strong>Current WhatsApp Number:</strong> <span id="currentNumber">Not configured</span>
+                </div>
+            </div>
+        </div>
+
         <div class="panel">
             <div class="panel-header">
                 <div class="panel-title">
@@ -1728,8 +1761,20 @@ function renderWhatsApp() {
                     <p>Send custom message to all patients</p>
                 </div>
             </div>
+
+            <div style="padding: 16px; background: #fef3c7; border-radius: 8px; margin: 20px; border: 1px solid #f59e0b;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-info-circle" style="color: #d97706;"></i>
+                    <small style="color: #92400e; font-weight: 500;">
+                        Messages will be sent from your configured WhatsApp number. Make sure the number is linked to WhatsApp and you have WhatsApp Business installed for better experience.
+                    </small>
+                </div>
+            </div>
         </div>
     `;
+
+    // Load current settings
+    loadWhatsAppSettings();
 }
 
 function sendAppointmentConfirmations() {
@@ -1811,6 +1856,53 @@ function openWhatsAppLinks(data, type) {
     data.forEach(item => {
         const url = `https://wa.me/91${item.phone}?text=${encodeURIComponent(item.message)}`;
         window.open(url, '_blank');
+    });
+}
+
+function loadWhatsAppSettings() {
+    fetch('api/clinic_settings.php')
+        .then(res => res.json())
+        .then(data => {
+            if (data.whatsapp_number) {
+                document.getElementById('whatsappNumber').value = data.whatsapp_number;
+                document.getElementById('currentNumber').textContent = '+91 ' + data.whatsapp_number;
+            } else {
+                document.getElementById('currentNumber').textContent = 'Not configured';
+            }
+        })
+        .catch(err => console.error('Error loading settings:', err));
+}
+
+function saveWhatsAppSettings() {
+    const whatsappNumber = document.getElementById('whatsappNumber').value.trim();
+    const statusDiv = document.getElementById('settingsStatus');
+
+    // Clear previous status
+    statusDiv.innerHTML = '';
+
+    fetch('api/clinic_settings.php', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+            whatsapp_number: whatsappNumber
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            statusDiv.innerHTML = '<span style="color: #059669;"><i class="fa-solid fa-check"></i> Settings saved successfully!</span>';
+            // Refresh the display
+            loadWhatsAppSettings();
+            setTimeout(() => statusDiv.innerHTML = '', 3000);
+        } else {
+            statusDiv.innerHTML = '<span style="color: #dc2626;"><i class="fa-solid fa-exclamation-triangle"></i> ' + (data.error || 'Error saving settings') + '</span>';
+        }
+    })
+    .catch(err => {
+        console.error('Error saving settings:', err);
+        statusDiv.innerHTML = '<span style="color: #dc2626;"><i class="fa-solid fa-exclamation-triangle"></i> Error saving settings</span>';
     });
 }
 
