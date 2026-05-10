@@ -295,8 +295,8 @@ body {
 .dashboard-sections {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 24px;
-    margin-top: 24px;
+    gap: 20px;
+    align-items: start;
 }
 
 @media (max-width: 1024px) {
