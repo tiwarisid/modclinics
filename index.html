@@ -112,31 +112,32 @@ img {
     /* HEADER */
 
     header {
-       position: sticky;
-  top: 12px;
-  z-index: 1000;
-  margin-top: 14px;
-    }
+ position: relative;
+  margin-top: 0;
+  padding-top: 10px;
+  margin-bottom: 0;
+}
 
-    .nav {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 16px 22px;
-      border-radius: 20px;
-      backdrop-filter: blur(18px);
-      background: rgba(255, 255, 255, 0.72);
-      border: 1px solid rgba(255, 255, 255, 0.6);
-      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
-    }
+   .nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+}
 
     .logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-weight: 800;
-      font-size: 20px;
-    }
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
+.logo {
+  color: #0f172a;
+  letter-spacing: -0.5px;
+}
 
     .logo img {
       width: 46px;
@@ -144,27 +145,7 @@ img {
       object-fit: contain;
     }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 28px;
-    }
-
-    .nav-links a {
-      color: #334155;
-      font-size: 15px;
-      font-weight: 500;
-      transition: 0.2s;
-    }
-
-    .nav-links a:hover {
-      color: var(--primary);
-    }
-
-    .nav-buttons {
-      display: flex;
-      gap: 12px;
-    }
+    
 
     /* BUTTONS */
 
@@ -201,13 +182,13 @@ img {
     /* HERO */
 
     .hero {
-      min-height: 88vh;
-      display: grid;
-      grid-template-columns: 1.1fr 1fr;
-      align-items: center;
-      gap: 70px;
-      padding-top: 30px;
-    }
+  min-height: 88vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 70px;
+  padding-top: 30px;
+}
 
     .hero-badge {
       display: inline-flex;
@@ -767,14 +748,10 @@ img {
       <div class="nav">
         <div class="logo">
           <img src="img/etu_clinic.png" alt="Etu Clinics" />
-          Etu Clinics
+          ETU Clinics
         </div>
 
-        <div class="nav-links">
-          <a href="#features">Features</a>
-          <a href="#whatsapp">WhatsApp</a>
-          <a href="#reviews">Reviews</a>
-        </div>
+      
 
         <div class="nav-buttons">
           <a href="login.php">
