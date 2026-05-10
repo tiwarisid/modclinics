@@ -427,27 +427,21 @@ body {
     color: #9ca3af;
     font-size: 14px;
 }
-.modal {
-    position: fixed;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(0,0,0,0.4);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.4);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  z-index:100;
 }
 
-.modal-content {
-    background: #fff;
-    padding: 20px;
-    border-radius: 10px;
-    width: 320px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+.modal-content{
+  background:#fff;
+  border-radius:12px;
+  padding:20px;
+  width:320px;
 }
 
 .modal-content input[type="date"],
@@ -527,6 +521,96 @@ body {
     color: #6b7280;
     font-size: 14px;
     line-height: 1.5;
+}
+.modal-content h3{
+  font-size:20px;
+  color:#111827;
+  margin-bottom:16px;
+}
+
+.form-group{
+  margin-bottom:6px;
+}
+.form-group label{
+  display:block;
+  font-size:13px;
+  font-weight:600;
+  color:#374151;
+  margin-bottom:5px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea{
+ width:100%;
+  padding:10px 12px;
+  border:1px solid #d1d5db;
+  border-radius:8px;
+  font-size:14px;
+  background:#fff;
+  transition:0.2s;
+}
+
+.form-group textarea{
+  min-height:70px;
+  resize:vertical;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus{
+  outline:none;
+  border-color:#2563eb;
+  box-shadow:0 0 0 3px rgba(37,99,235,0.10);
+}
+
+.form-row{
+  display:flex;
+  gap:12px;
+}
+
+.form-row .form-group{
+  flex:1;
+}
+
+.modal-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+  margin-top:16px;
+}
+
+@media(max-width:768px){
+
+  .form-row{
+    flex-direction:column;
+    gap:0;
+  }
+
+}
+.modal-lg{
+  max-width:900px;
+  width:95%;
+}
+
+.treatment-grid{
+  
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px 14px;
+  
+}
+
+.treatment-grid .full-width{
+  grid-column:1 / -1;
+}
+
+@media(max-width:768px){
+
+  .treatment-grid{
+    grid-template-columns:1fr;
+  }
+
 }
 </style>
 

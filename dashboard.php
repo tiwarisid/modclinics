@@ -1961,197 +1961,313 @@ fetch("api/patients.php")
 }
 </script>
 <div id="patientModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <h3>Add Patient</h3>
 
-        <input type="text" id="p_name" placeholder="Full Name" required>
-        <input type="text" id="p_phone" placeholder="Phone">
-        <input type="email" id="p_email" placeholder="Email">
+  <div class="modal-content">
 
-        <div class="modal-actions">
-            <button class="small-btn primary" onclick="savePatient()">Save</button>
-            <button class="small-btn" onclick="closePatientModal()">Cancel</button>
-        </div>
+    <h3>Add Patient</h3>
+
+    <div class="form-group">
+      <label for="p_name">Full Name</label>
+      <input type="text" id="p_name" required>
     </div>
+
+    <div class="form-group">
+      <label for="p_phone">Phone Number</label>
+      <input type="text" id="p_phone">
+    </div>
+
+    <div class="form-group">
+      <label for="p_email">Email Address</label>
+      <input type="email" id="p_email">
+    </div>
+
+    <div class="modal-actions">
+      <button class="small-btn primary" onclick="savePatient()">
+        Save
+      </button>
+
+      <button class="small-btn" onclick="closePatientModal()">
+        Cancel
+      </button>
+    </div>
+
+  </div>
+
 </div>
 <div id="treatmentModal" class="modal" style="display:none;">
 
-    <div class="modal-content">
+  <div class="modal-content modal-lg">
 
-        <h3>Add Treatment</h3>
+    <h3>Add Treatment</h3>
+
+    <div class="treatment-grid">
+
+      <div class="form-group full-width">
+        <label for="t_patient">Patient</label>
 
         <select id="t_patient">
-            <option value="">Select Patient</option>
+          <option value="">Select Patient</option>
         </select>
+      </div>
 
-        <input 
-            type="text"
-            id="t_title"
-            placeholder="Treatment Title"
-            required
-        >
-
-        <textarea
-            id="t_diagnosis"
-            placeholder="Diagnosis"
-        ></textarea>
-
-        <textarea
-            id="t_notes"
-            placeholder="Procedure Notes"
-        ></textarea>
-
-        <textarea
-            id="t_medicines"
-            placeholder="Prescribed Medicines"
-        ></textarea>
+      <div class="form-group">
+        <label for="t_title">Treatment Title</label>
 
         <input
-            type="number"
-            id="t_amount"
-            placeholder="Total Amount"
-            step="0.01"
-            oninput="calculatePendingAmount()"
+          type="text"
+          id="t_title"
+          required
         >
+      </div>
+
+      <div class="form-group">
+        <label for="t_followup">Follow-up Date</label>
 
         <input
-            type="number"
-            id="t_amount_paid"
-            placeholder="Amount Paid"
-            step="0.01"
-            oninput="calculatePendingAmount()"
+          type="date"
+          id="t_followup"
         >
+      </div>
+
+      <div class="form-group full-width">
+        <label for="t_diagnosis">Diagnosis</label>
+
+        <textarea id="t_diagnosis"></textarea>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="t_notes">Procedure Notes</label>
+
+        <textarea id="t_notes"></textarea>
+      </div>
+
+      <div class="form-group full-width">
+        <label for="t_medicines">Prescribed Medicines</label>
+
+        <textarea id="t_medicines"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="t_amount">Total Amount</label>
 
         <input
-            type="number"
-            id="t_amount_pending"
-            placeholder="Amount Pending"
-            step="0.01"
-            readonly
+          type="number"
+          id="t_amount"
+          step="0.01"
+          oninput="calculatePendingAmount()"
         >
+      </div>
+
+      <div class="form-group">
+        <label for="t_amount_paid">Amount Paid</label>
+
+        <input
+          type="number"
+          id="t_amount_paid"
+          step="0.01"
+          oninput="calculatePendingAmount()"
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="t_amount_pending">Amount Pending</label>
+
+        <input
+          type="number"
+          id="t_amount_pending"
+          step="0.01"
+          readonly
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="t_payment_status">Payment Status</label>
 
         <select id="t_payment_status">
-
-            <option value="pending">
-                Pending
-            </option>
-
-            <option value="partial">
-                Partial
-            </option>
-
-            <option value="paid">
-                Paid
-            </option>
-
+          <option value="pending">Pending</option>
+          <option value="partial">Partial</option>
+          <option value="paid">Paid</option>
         </select>
-
-        <label>
-            Follow-up Date
-        </label>
-
-        <input
-            type="date"
-            id="t_followup"
-        >
-
-        <div class="modal-actions">
-
-            <button
-                class="small-btn primary"
-                onclick="saveTreatment()"
-            >
-                Save
-            </button>
-
-            <button
-                class="small-btn"
-                onclick="closeTreatmentModal()"
-            >
-                Cancel
-            </button>
-
-        </div>
+      </div>
 
     </div>
+
+    <div class="modal-actions">
+
+      <button
+        class="small-btn primary"
+        onclick="saveTreatment()"
+      >
+        Save
+      </button>
+
+      <button
+        class="small-btn"
+        onclick="closeTreatmentModal()"
+      >
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
 
 </div>
+
+
 <div id="appointmentModal" class="modal" style="display:none;">
 
-    <div class="modal-content">
+  <div class="modal-content">
 
-        <h3 id="appointmentModalTitle">Add Appointment</h3>
+    <h3 id="appointmentModalTitle">
+      Add Appointment
+    </h3>
 
-        <select id="a_patient">
-            <option value="">Select Patient</option>
-        </select>
+    <div class="form-group">
+      <label for="a_patient">Patient</label>
 
-        <div style="display: flex; gap: 8px; align-items: center;">
-            <div style="flex: 1;">
-                <label style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;">Date</label>
-                <input
-                    type="date"
-                    id="a_date"
-                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;"
-                >
-            </div>
-            <div style="flex: 1;">
-                <label style="display: block; font-size: 12px; color: #6b7280; margin-bottom: 4px;">Time</label>
-                <input
-                    type="time"
-                    id="a_time"
-                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px;"
-                >
-            </div>
-        </div>
+      <select id="a_patient">
+        <option value="">Select Patient</option>
+      </select>
+    </div>
 
-        <select id="a_status">
-            <option value="scheduled">Scheduled</option>
-            <option value="confirmed">Confirmed</option>
-            <option value="completed">Completed</option>
-            <option value="cancelled">Cancelled</option>
-            <option value="no_show">No Show</option>
-        </select>
+    <div class="form-row">
 
-        <textarea
-            id="a_notes"
-            placeholder="Notes"
-        ></textarea>
+      <div class="form-group">
+        <label for="a_date">Appointment Date</label>
 
-        <div class="modal-actions">
+        <input
+          type="date"
+          id="a_date"
+        >
+      </div>
 
-            <button
-                class="small-btn primary"
-                onclick="saveAppointment()"
-            >
-                Save
-            </button>
+      <div class="form-group">
+        <label for="a_time">Appointment Time</label>
 
-            <button
-                class="small-btn"
-                onclick="closeAppointmentModal()"
-            >
-                Cancel
-            </button>
-
-        </div>
+        <input
+          type="time"
+          id="a_time"
+        >
+      </div>
 
     </div>
+
+    <div class="form-group">
+      <label for="a_status">Appointment Status</label>
+
+      <select id="a_status">
+
+        <option value="scheduled">Scheduled</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="completed">Completed</option>
+        <option value="cancelled">Cancelled</option>
+        <option value="no_show">No Show</option>
+
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="a_notes">Notes</label>
+
+      <textarea id="a_notes"></textarea>
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        class="small-btn primary"
+        onclick="saveAppointment()"
+      >
+        Save
+      </button>
+
+      <button
+        class="small-btn"
+        onclick="closeAppointmentModal()"
+      >
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
 
 </div>
 <div id="userModal" class="modal" style="display:none;">
-    <div class="modal-content">
-        <h3 id="userModalTitle">Add User</h3>
 
-        <input type="text" id="u_first_name" placeholder="First Name" required>
-        <input type="text" id="u_last_name" placeholder="Last Name" required>
-        <input type="email" id="u_email" placeholder="Email" required>
-        <input type="password" id="u_password" placeholder="Password (leave empty to keep current)">
+  <div class="modal-content">
 
-        <div class="modal-actions">
-            <button class="small-btn primary" onclick="saveUser()">Save</button>
-            <button class="small-btn" onclick="closeUserModal()">Cancel</button>
-        </div>
+    <h3 id="userModalTitle">
+      Add User
+    </h3>
+
+    <div class="form-row">
+
+      <div class="form-group">
+        <label for="u_first_name">First Name</label>
+
+        <input
+          type="text"
+          id="u_first_name"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="u_last_name">Last Name</label>
+
+        <input
+          type="text"
+          id="u_last_name"
+          required
+        >
+      </div>
+
     </div>
+
+    <div class="form-group">
+      <label for="u_email">Email Address</label>
+
+      <input
+        type="email"
+        id="u_email"
+        required
+      >
+    </div>
+
+    <div class="form-group">
+      <label for="u_password">Password</label>
+
+      <input
+        type="password"
+        id="u_password"
+      >
+    </div>
+
+    <div style="font-size:12px; color:#6b7280; margin-top:-10px; margin-bottom:14px;">
+      Leave password empty to keep current password.
+    </div>
+
+    <div class="modal-actions">
+
+      <button
+        class="small-btn primary"
+        onclick="saveUser()"
+      >
+        Save
+      </button>
+
+      <button
+        class="small-btn"
+        onclick="closeUserModal()"
+      >
+        Cancel
+      </button>
+
+    </div>
+
+  </div>
+
 </div>
 <?php require 'includes/footer.php'; ?>
