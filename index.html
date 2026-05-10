@@ -1,352 +1,728 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Etu Clinics</title>
 
-    <style>
-      * {
-        margin: 0;
-        padding: 0;
-        box-sizing: border-box;
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Etu Clinics — Modern Clinic Management</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --text: #0f172a;
+      --muted: #64748b;
+      --bg: #f8fbff;
+      --card: rgba(255, 255, 255, 0.75);
+      --border: rgba(255, 255, 255, 0.5);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Inter", sans-serif;
+      background:
+        radial-gradient(circle at top left,
+          rgba(37, 99, 235, 0.12),
+          transparent 28%),
+        radial-gradient(circle at right,
+          rgba(59, 130, 246, 0.08),
+          transparent 30%),
+        var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
+      background-size: 60px 60px;
+      z-index: -2;
+    }
+
+    a {
+      text-decoration: none;
+    }
+
+    .container {
+      width: min(1180px, calc(100% - 40px));
+      margin: auto;
+    }
+
+    /* FLOATING BLOBS */
+
+    .blob {
+      position: fixed;
+      border-radius: 999px;
+      filter: blur(70px);
+      z-index: -1;
+      opacity: 0.35;
+      animation: floatBlob 10s ease-in-out infinite;
+    }
+
+    .blob-1 {
+      width: 260px;
+      height: 260px;
+      background: #60a5fa;
+      top: -50px;
+      left: -50px;
+    }
+
+    .blob-2 {
+      width: 220px;
+      height: 220px;
+      background: #93c5fd;
+      right: -50px;
+      top: 200px;
+      animation-delay: 2s;
+    }
+
+    @keyframes floatBlob {
+
+      0%,
+      100% {
+        transform: translateY(0px);
       }
 
-      body {
-        font-family:
-          -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-        background: #f7f9fc;
-        color: #111827;
-        line-height: 1.6;
+      50% {
+        transform: translateY(-20px);
+      }
+    }
+
+    /* HEADER */
+
+    header {
+      position: sticky;
+      top: 16px;
+      z-index: 100;
+      margin-top: 18px;
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 22px;
+      border-radius: 20px;
+      backdrop-filter: blur(18px);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.6);
+      box-shadow: 0 10px 40px rgba(15, 23, 42, 0.08);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+    }
+
+    .logo img {
+      width: 46px;
+      height: 46px;
+      object-fit: contain;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      color: #334155;
+      font-size: 15px;
+      font-weight: 500;
+      transition: 0.2s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .nav-buttons {
+      display: flex;
+      gap: 12px;
+    }
+
+    /* BUTTONS */
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-weight: 700;
+      font-size: 14px;
+      transition: 0.25s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      color: white;
+      box-shadow: 0 15px 30px rgba(37, 99, 235, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    .btn-secondary {
+      background: white;
+      color: var(--text);
+      border: 1px solid #dbeafe;
+    }
+
+    .btn-secondary:hover {
+      background: #eff6ff;
+    }
+
+    /* HERO */
+
+    .hero {
+      min-height: 88vh;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+      align-items: center;
+      gap: 70px;
+      padding-top: 30px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--primary);
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 28px;
+      animation: fadeUp 0.8s ease;
+    }
+
+    .hero h1 {
+      font-size: 68px;
+      line-height: 1.02;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      animation: fadeUp 1s ease;
+    }
+
+    .hero h1 span {
+      background: linear-gradient(135deg, #2563eb, #60a5fa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 18px;
+      max-width: 620px;
+      margin-bottom: 34px;
+      animation: fadeUp 1.1s ease;
+    }
+
+    .hero-buttons {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 20px;
+      animation: fadeUp 1.2s ease;
+    }
+
+    .hero-note {
+      color: #64748b;
+      font-size: 14px;
+      animation: fadeUp 1.3s ease;
+    }
+
+    /* MOCKUP */
+
+    .hero-visual {
+      position: relative;
+      animation: floatCard 5s ease-in-out infinite;
+    }
+
+    .dashboard-card {
+      width: 100%;
+      border-radius: 28px;
+      box-shadow:
+        0 30px 70px rgba(15, 23, 42, 0.12),
+        0 10px 30px rgba(37, 99, 235, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+    }
+
+    .floating-card {
+      position: absolute;
+      backdrop-filter: blur(14px);
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+      border-radius: 20px;
+      padding: 18px;
+    }
+
+    .card-1 {
+      top: -20px;
+      right: -30px;
+      width: 180px;
+      animation: floatMini 4s ease-in-out infinite;
+    }
+
+    .card-2 {
+      bottom: 20px;
+      left: -30px;
+      width: 200px;
+      animation: floatMini 5s ease-in-out infinite;
+    }
+
+    .mini-title {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 8px;
+    }
+
+    .mini-value {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .green {
+      color: #16a34a;
+    }
+
+    @keyframes floatCard {
+
+      0%,
+      100% {
+        transform: translateY(0px);
       }
 
-      a {
-        text-decoration: none;
+      50% {
+        transform: translateY(-12px);
+      }
+    }
+
+    @keyframes floatMini {
+
+      0%,
+      100% {
+        transform: translateY(0px);
       }
 
-      .container {
-        max-width: 1150px;
-        margin: auto;
-        padding: 24px;
+      50% {
+        transform: translateY(-8px);
+      }
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(25px);
       }
 
-      /* HEADER */
-
-      header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 10px 0;
-        margin-bottom: 70px;
+      to {
+        opacity: 1;
+        transform: translateY(0);
       }
+    }
 
-      .logo {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        font-size: 20px;
-        font-weight: 700;
-      }
+    /* STATS */
 
-      .logo img {
-        height: 48px;
-      }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+      margin: 90px 0;
+    }
 
-      .nav-buttons {
-        display: flex;
-        gap: 12px;
-      }
+    .stat-card {
+      background: var(--card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      padding: 32px;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
+      transition: 0.3s ease;
+    }
 
-      .btn {
-        padding: 12px 20px;
-        border: none;
-        border-radius: 10px;
-        cursor: pointer;
-        font-size: 14px;
-        font-weight: 600;
-        transition: 0.2s;
-      }
+    .stat-card:hover {
+      transform: translateY(-8px);
+    }
 
-      .btn-primary {
-        background: #2563eb;
-        color: white;
-        box-shadow: 0 10px 24px rgba(37, 99, 235, 0.25);
-      }
+    .stat-card h2 {
+      font-size: 48px;
+      color: var(--primary);
+      margin-bottom: 10px;
+    }
 
-      .btn-primary:hover {
-        background: #1d4ed8;
-        transform: translateY(-1px);
-      }
+    .stat-card p {
+      color: var(--muted);
+    }
 
-      .btn-secondary {
-        background: white;
-        border: 1px solid #dbe2ea;
-        color: #111827;
-      }
+    /* SECTION */
 
-      .btn-secondary:hover {
-        background: #f3f4f6;
-      }
+    .section-title {
+      text-align: center;
+      margin-bottom: 60px;
+    }
 
-      /* HERO */
+    .section-title h2 {
+      font-size: 48px;
+      margin-bottom: 16px;
+      letter-spacing: -1px;
+    }
 
+    .section-title p {
+      max-width: 720px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 17px;
+    }
+
+    /* FEATURES */
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 100px;
+    }
+
+    .feature-card {
+      position: relative;
+      overflow: hidden;
+      padding: 34px;
+      border-radius: 28px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(18px);
+      transition: 0.35s ease;
+    }
+
+    .feature-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg,
+          rgba(37, 99, 235, 0.08),
+          transparent);
+      opacity: 0;
+      transition: 0.3s ease;
+    }
+
+    .feature-card:hover::before {
+      opacity: 1;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-10px);
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.08);
+    }
+
+    .icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 24px;
+      font-size: 24px;
+      background: rgba(37, 99, 235, 0.1);
+    }
+
+    .feature-card h3 {
+      margin-bottom: 14px;
+      font-size: 22px;
+    }
+
+    .feature-card p {
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    /* WHATSAPP */
+
+    .whatsapp-section {
+      position: relative;
+      overflow: hidden;
+      padding: 70px;
+      border-radius: 34px;
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      color: white;
+      margin-bottom: 100px;
+    }
+
+    .whatsapp-section::before {
+      content: "";
+      position: absolute;
+      width: 500px;
+      height: 500px;
+      background: rgba(37, 99, 235, 0.2);
+      border-radius: 999px;
+      top: -250px;
+      right: -120px;
+      filter: blur(20px);
+    }
+
+    .whatsapp-section h2 {
+      font-size: 48px;
+      margin-bottom: 18px;
+      position: relative;
+    }
+
+    .whatsapp-section p {
+      color: rgba(255, 255, 255, 0.75);
+      max-width: 760px;
+      margin-bottom: 36px;
+      position: relative;
+    }
+
+    .whatsapp-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 22px;
+      position: relative;
+    }
+
+    .wa-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(14px);
+      padding: 28px;
+      border-radius: 24px;
+      transition: 0.3s ease;
+    }
+
+    .wa-card:hover {
+      transform: translateY(-6px);
+    }
+
+    .wa-card h4 {
+      margin-bottom: 10px;
+      font-size: 20px;
+    }
+
+    .wa-card p {
+      margin: 0;
+      font-size: 15px;
+    }
+
+    /* TESTIMONIALS */
+
+    .reviews {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 24px;
+      margin-bottom: 100px;
+    }
+
+    .review-card {
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 28px;
+      padding: 34px;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
+      transition: 0.3s ease;
+    }
+
+    .review-card:hover {
+      transform: translateY(-8px);
+    }
+
+    .stars {
+      margin-bottom: 18px;
+      color: #f59e0b;
+      letter-spacing: 3px;
+    }
+
+    .review-card p {
+      color: #475569;
+      margin-bottom: 20px;
+      line-height: 1.8;
+    }
+
+    .review-author {
+      font-weight: 700;
+    }
+
+    .review-role {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    /* CTA */
+
+    .cta-section {
+      position: relative;
+      overflow: hidden;
+      text-align: center;
+      padding: 90px 50px;
+      border-radius: 36px;
+      background: linear-gradient(135deg,
+          rgba(37, 99, 235, 1),
+          rgba(59, 130, 246, 1));
+      color: white;
+      margin-bottom: 80px;
+    }
+
+    .cta-section::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at top right,
+          rgba(255, 255, 255, 0.25),
+          transparent 30%);
+    }
+
+    .cta-section h2 {
+      position: relative;
+      font-size: 54px;
+      margin-bottom: 20px;
+      line-height: 1.1;
+    }
+
+    .cta-section p {
+      position: relative;
+      max-width: 760px;
+      margin: auto;
+      margin-bottom: 32px;
+      opacity: 0.92;
+    }
+
+    .cta-white {
+      background: white;
+      color: var(--primary);
+    }
+
+    /* FOOTER */
+
+    footer {
+      text-align: center;
+      color: #64748b;
+      padding-bottom: 50px;
+    }
+
+    /* SCROLL ANIMATION */
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: 1s ease;
+    }
+
+    .reveal.active {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* MOBILE */
+
+    @media (max-width: 980px) {
       .hero {
-        display: grid;
-        grid-template-columns: 1.1fr 1fr;
-        gap: 60px;
-        align-items: center;
-        margin-bottom: 90px;
+        grid-template-columns: 1fr;
+        padding-top: 50px;
       }
 
       .hero h1 {
         font-size: 52px;
-        line-height: 1.1;
-        margin-bottom: 22px;
-        color: #0f172a;
       }
-
-      .hero p {
-        color: #4b5563;
-        font-size: 17px;
-        margin-bottom: 28px;
-        max-width: 580px;
-      }
-
-      .hero-buttons {
-        display: flex;
-        gap: 14px;
-        margin-bottom: 18px;
-        flex-wrap: wrap;
-      }
-
-      .hero-note {
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      /* DASHBOARD MOCKUP */
-
-      /* APP SCREEN */
-
-      .dashboard-card {
-        width: 100%;
-        max-width: 560px;
-        border-radius: 24px;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.08);
-        display: block;
-        margin-left: auto;
-        transform: scale(1.08);
-      }
-
-      /* STATS */
 
       .stats {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-        gap: 20px;
-        margin-bottom: 90px;
+        grid-template-columns: 1fr;
       }
 
-      .stat-card {
-        background: white;
-        padding: 26px;
-        border-radius: 16px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+      .nav-links {
+        display: none;
       }
-
-      .stat-card h2 {
-        color: #2563eb;
-        font-size: 34px;
-        margin-bottom: 6px;
-      }
-
-      .stat-card p {
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      /* FEATURES */
-
-      .section-title {
-        text-align: center;
-        margin-bottom: 50px;
-      }
-
-      .section-title h2 {
-        font-size: 36px;
-        margin-bottom: 12px;
-      }
-
-      .section-title p {
-        color: #6b7280;
-        max-width: 700px;
-        margin: auto;
-      }
-
-      .features {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-        gap: 22px;
-        margin-bottom: 90px;
-      }
-
-      .feature-card {
-        background: white;
-        padding: 28px;
-        border-radius: 18px;
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.05);
-        transition: 0.2s;
-      }
-
-      .feature-card:hover {
-        transform: translateY(-4px);
-      }
-
-      .feature-card h3 {
-        margin-bottom: 10px;
-        font-size: 20px;
-      }
-
-      .feature-card p {
-        color: #6b7280;
-        font-size: 15px;
-      }
-
-      /* WHATSAPP */
 
       .whatsapp-section {
-        background: white;
-        border-radius: 24px;
-        padding: 50px;
-        margin-bottom: 90px;
-        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.06);
+        padding: 40px 28px;
       }
-
-      .whatsapp-section h2 {
-        font-size: 36px;
-        margin-bottom: 16px;
-      }
-
-      .whatsapp-section p {
-        color: #6b7280;
-        max-width: 800px;
-        margin-bottom: 30px;
-      }
-
-      .whatsapp-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-        gap: 18px;
-      }
-
-      .wa-card {
-        background: #f7fafc;
-        padding: 22px;
-        border-radius: 16px;
-      }
-
-      .wa-card h4 {
-        margin-bottom: 8px;
-      }
-
-      .wa-card p {
-        margin: 0;
-        font-size: 14px;
-      }
-
-      /* REVIEWS */
-
-      .reviews {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-        gap: 22px;
-        margin-bottom: 90px;
-      }
-
-      .review-card {
-        background: white;
-        padding: 28px;
-        border-radius: 18px;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
-      }
-
-      .review-card p {
-        color: #4b5563;
-        margin-bottom: 18px;
-      }
-
-      .review-author {
-        font-weight: 600;
-      }
-
-      .review-role {
-        color: #6b7280;
-        font-size: 14px;
-      }
-
-      /* CTA */
 
       .cta-section {
-        background: linear-gradient(135deg, #2563eb, #3b82f6);
-        color: white;
-        border-radius: 24px;
-        padding: 60px;
-        text-align: center;
-        margin-bottom: 60px;
+        padding: 60px 28px;
       }
 
       .cta-section h2 {
-        font-size: 40px;
-        margin-bottom: 16px;
+        font-size: 42px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .hero h1 {
+        font-size: 42px;
       }
 
-      .cta-section p {
-        max-width: 700px;
-        margin: auto;
-        margin-bottom: 30px;
-        opacity: 0.92;
+      .section-title h2,
+      .whatsapp-section h2 {
+        font-size: 36px;
       }
 
-      .cta-white {
-        background: white;
-        color: #2563eb;
+      .floating-card {
+        display: none;
       }
 
-      footer {
-        text-align: center;
-        color: #6b7280;
-        font-size: 14px;
-        padding-bottom: 40px;
+      .nav {
+        flex-direction: column;
+        gap: 18px;
       }
 
-      @media (max-width: 768px) {
-        .hero {
-          grid-template-columns: 1fr;
-        }
-
-        .hero h1 {
-          font-size: 38px;
-        }
-
-        .whatsapp-section,
-        .cta-section {
-          padding: 30px;
-        }
-
-        header {
-          flex-direction: column;
-          gap: 20px;
-        }
+      .nav-buttons {
+        width: 100%;
       }
-    </style>
-  </head>
 
-  <body>
-    <div class="container">
-      <header>
+      .btn {
+        width: 100%;
+      }
+
+      section {
+        scroll-margin-top: 120px;
+      }
+      #features,
+#whatsapp,
+#reviews {
+  scroll-margin-top: 120px;
+}
+  </style>
+</head>
+
+<body>
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+
+  <div class="container">
+    <header>
+      <div class="nav">
         <div class="logo">
           <img src="img/etu_clinic.png" alt="Etu Clinics" />
           Etu Clinics
+        </div>
+
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#whatsapp">WhatsApp</a>
+          <a href="#reviews">Reviews</a>
         </div>
 
         <div class="nav-buttons">
@@ -358,225 +734,295 @@
             <button class="btn btn-primary">Start Free Trial</button>
           </a>
         </div>
-      </header>
+      </div>
+    </header>
 
-      <!-- HERO -->
+    <!-- HERO -->
 
-      <section class="hero">
-        <div>
-          <h1>Modern clinic management built for Indian practices</h1>
+    <section class="hero">
+      <div>
+        <h1>
+          Modern clinic management
+          <span>for Indian Clinics</span>
+        </h1>
 
-          <p>
-            Manage appointments, patients, treatments, and clinic workflows from
-            one fast and simple dashboard. Built for dental clinics, private
-            practices, and modern healthcare teams.
-          </p>
-
-          <div class="hero-buttons">
-            <a href="register.php">
-              <button class="btn btn-primary">Start 7-Day Free Trial</button>
-            </a>
-
-            <a href="login.php">
-              <button class="btn btn-secondary">Login</button>
-            </a>
-          </div>
-
-          <div class="hero-note">
-            No installation required • Mobile friendly • Works instantly
-          </div>
-        </div>
-
-        <div>
-          <img
-            class="dashboard-card"
-            src="img/etuclinics_appscreen.png"
-            alt="Etu Clinics App Screen"
-          />
-        </div>
-      </section>
-
-      <!-- STATS -->
-
-      <section class="stats">
-        <div class="stat-card">
-          <h2>Fast</h2>
-          <p>Designed for busy reception workflows with minimal clicks.</p>
-        </div>
-
-        <div class="stat-card">
-          <h2>Simple</h2>
-          <p>Easy enough for clinics to start using without training.</p>
-        </div>
-
-        <div class="stat-card">
-          <h2>Secure</h2>
-          <p>Protected access with organized patient records and backups.</p>
-        </div>
-      </section>
-
-      <!-- FEATURES -->
-
-      <div class="section-title">
-        <h2>Everything your clinic needs</h2>
         <p>
-          Etu Clinics helps clinics manage daily operations efficiently without
-          complicated software or unnecessary modules.
+          Manage appointments, patients, treatments, WhatsApp communication,
+          and clinic operations from one beautifully designed platform built
+          for fast-moving healthcare teams.
+        </p>
+
+        <div class="hero-buttons">
+          <a href="register.php">
+            <button class="btn btn-primary">Start 7-Day Free Trial</button>
+          </a>
+
+          <a href="login.php">
+            <button class="btn btn-secondary">Login</button>
+          </a>
+        </div>
+
+        <div class="hero-note">
+          No installation required • Mobile friendly • Instant setup
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img class="dashboard-card" src="img/etuclinics_appscreen.png" alt="Etu Clinics App" />
+
+        <div class="floating-card card-1">
+          <div class="mini-title">Today's Appointments</div>
+
+          <div class="mini-value">42</div>
+        </div>
+
+        <div class="floating-card card-2">
+          <div class="mini-title">WhatsApp Follow-Ups</div>
+
+          <div class="mini-value green">98%</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS -->
+
+    <section class="stats reveal">
+      <div class="stat-card">
+        <h2>10x</h2>
+        <p>
+          Faster reception workflows with minimal clicks and optimized patient
+          handling.
         </p>
       </div>
 
-      <section class="features">
-        <div class="feature-card">
-          <h3>Patient Management</h3>
-          <p>
-            Store patient details, visit history, treatments, and follow-ups in
-            one organized system.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Appointment Scheduling</h3>
-          <p>
-            Manage daily appointments, patient queues, and upcoming visits
-            without confusion.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Treatment Tracking</h3>
-          <p>
-            Record procedures, treatment notes, and patient progress quickly
-            during consultations.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Dashboard Overview</h3>
-          <p>
-            Monitor clinic activity, appointments, and operational workflow from
-            a clean dashboard.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Mobile Friendly</h3>
-          <p>
-            Access clinic workflows smoothly from desktop, tablet, or mobile
-            devices.
-          </p>
-        </div>
-
-        <div class="feature-card">
-          <h3>Fast Patient Search</h3>
-          <p>
-            Find patients instantly using phone number, patient name, or visit
-            history.
-          </p>
-        </div>
-      </section>
-
-      <!-- WHATSAPP -->
-
-      <section class="whatsapp-section">
-        <h2>Built for WhatsApp workflows</h2>
-
+      <div class="stat-card">
+        <h2>24/7</h2>
         <p>
-          Most Indian clinics already communicate through WhatsApp. Etu Clinics
-          makes it faster by allowing receptionists and doctors to instantly
-          open patient conversations with prefilled appointment and follow-up
-          messages.
-        </p>
-
-        <div class="whatsapp-grid">
-          <div class="wa-card">
-            <h4>Appointment Reminders</h4>
-            <p>
-              Quickly send appointment confirmations and reminders directly
-              through WhatsApp.
-            </p>
-          </div>
-
-          <div class="wa-card">
-            <h4>Follow-Up Messages</h4>
-            <p>
-              Contact patients for review visits, braces follow-ups, and
-              treatment continuation.
-            </p>
-          </div>
-
-          <div class="wa-card">
-            <h4>One-Click Messaging</h4>
-            <p>
-              Open WhatsApp instantly from the patient page without copying
-              phone numbers manually.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <!-- REVIEWS -->
-
-      <div class="section-title">
-        <h2>Trusted by modern clinics</h2>
-        <p>
-          Clinics choose Etu Clinics because it simplifies daily operations
-          without adding complexity.
+          Access appointments, records, and treatment history from anywhere
+          instantly.
         </p>
       </div>
 
-      <section class="reviews">
-        <div class="review-card">
-          <p>
-            “The appointment workflow is much faster compared to our old manual
-            process. Reception management became easier immediately.”
-          </p>
-
-          <div class="review-author">Dr. Ramesh Kumar</div>
-
-          <div class="review-role">Dental Clinic, Hyderabad</div>
-        </div>
-
-        <div class="review-card">
-          <p>
-            “Very clean interface and easy for staff to use. We especially liked
-            the patient history and WhatsApp integration.”
-          </p>
-
-          <div class="review-author">Dr. Sneha Reddy</div>
-
-          <div class="review-role">Multi-Speciality Clinic, Vijayawada</div>
-        </div>
-
-        <div class="review-card">
-          <p>
-            “Most clinic software feels outdated. Etu Clinics feels modern,
-            lightweight, and practical for everyday use.”
-          </p>
-
-          <div class="review-author">Dr. Arjun Patel</div>
-
-          <div class="review-role">Dental Practice, Bengaluru</div>
-        </div>
-      </section>
-
-      <!-- CTA -->
-
-      <section class="cta-section">
-        <h2>Start managing your clinic better</h2>
-
+      <div class="stat-card">
+        <h2>100%</h2>
         <p>
-          Simplify appointments, patient records, treatment tracking, and clinic
-          workflows from one centralized system.
+          Modern cloud-based workflow designed for clinics and healthcare
+          teams.
         </p>
+      </div>
+    </section>
 
-        <a href="register.php">
-          <button class="btn cta-white">Start Free Trial</button>
-        </a>
-      </section>
+    <!-- FEATURES -->
 
-      <footer>
-        © 2026 Etu Clinics. Built for modern healthcare practices.
-      </footer>
+    <div class="section-title reveal">
+      <h2>Everything your clinic needs</h2>
+
+      <p>
+        Powerful workflows with modern UI, smooth motion design, and
+        operational simplicity.
+      </p>
     </div>
-  </body>
+
+    <section id="features" class="features">
+      <div class="feature-card reveal">
+        <div class="icon">👨‍⚕️</div>
+        <h3>Patient Management</h3>
+        <p>
+          Organize patient records, visit history, prescriptions, and
+          follow-ups from one streamlined interface.
+        </p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="icon">📅</div>
+        <h3>Smart Scheduling</h3>
+        <p>
+          Handle appointments and queue management efficiently with a smooth
+          calendar workflow.
+        </p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="icon">💬</div>
+        <h3>WhatsApp Integration</h3>
+        <p>
+          Instantly send reminders and follow-up messages directly from
+          patient profiles.
+        </p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="icon">📈</div>
+        <h3>Analytics Dashboard</h3>
+        <p>
+          Track clinic performance, appointments, and operational metrics in
+          real time.
+        </p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="icon">📱</div>
+        <h3>Mobile Friendly</h3>
+        <p>
+          Fully responsive workflows for desktops, tablets, and smartphones.
+        </p>
+      </div>
+
+      <div class="feature-card reveal">
+        <div class="icon">⚡</div>
+        <h3>Lightning Fast</h3>
+        <p>
+          Optimized for speed so receptionists and doctors can work without
+          delays.
+        </p>
+      </div>
+    </section>
+
+    <!-- WHATSAPP -->
+
+    <section id="whatsapp" class="whatsapp-section reveal">
+      <h2>Built for WhatsApp workflows</h2>
+
+      <p>
+        Indian clinics already run heavily on WhatsApp. Etu Clinics integrates
+        communication directly into daily operations for faster patient
+        engagement.
+      </p>
+
+      <div class="whatsapp-grid">
+        <div class="wa-card">
+          <h4>Appointment Reminders</h4>
+
+          <p>
+            Send confirmations and reminders instantly from the dashboard.
+          </p>
+        </div>
+
+        <div class="wa-card">
+          <h4>Follow-Up Automation</h4>
+
+          <p>
+            Improve retention using review reminders and treatment
+            continuation messages.
+          </p>
+        </div>
+
+        <div class="wa-card">
+          <h4>One-Click Messaging</h4>
+
+          <p>Open WhatsApp conversations directly from patient records.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- REVIEWS -->
+
+    <div class="section-title reveal">
+      <h2>Trusted by modern clinics</h2>
+
+      <p>
+        Designed to feel modern, lightweight, and easy to use from day one.
+      </p>
+    </div>
+
+    <section id="reviews" class="reviews">
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+
+        <p>
+          “The UI feels incredibly modern compared to traditional clinic
+          software. Staff adapted almost instantly.”
+        </p>
+
+        <div class="review-author">Dr. Ramesh Kumar</div>
+
+        <div class="review-role">Dental Clinic, Hyderabad</div>
+      </div>
+
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+
+        <p>
+          “The WhatsApp workflow alone saves our reception team hours every
+          week.”
+        </p>
+
+        <div class="review-author">Dr. Sneha Reddy</div>
+
+        <div class="review-role">Multi-Speciality Clinic, Vijayawada</div>
+      </div>
+
+      <div class="review-card reveal">
+        <div class="stars">★★★★★</div>
+
+        <p>
+          “Fast, clean, smooth animations, and easy patient tracking. Exactly
+          what modern clinics need.”
+        </p>
+
+        <div class="review-author">Dr. Arjun Patel</div>
+
+        <div class="review-role">Dental Practice, Bengaluru</div>
+      </div>
+    </section>
+
+    <!-- CTA -->
+
+    <section class="cta-section reveal">
+      <h2>Start managing your clinic with a modern experience</h2>
+
+      <p>
+        Simplify appointments, treatments, patient records, and communication
+        from one centralized platform.
+      </p>
+
+      <a href="register.php">
+        <button class="btn cta-white">Start Free Trial</button>
+      </a>
+    </section>
+
+    <footer>
+      © 2026 Etu Clinics. Built for modern healthcare practices.
+    </footer>
+  </div>
+
+  <script>
+    // SCROLL REVEAL
+
+    const reveals = document.querySelectorAll(".reveal");
+
+    function revealOnScroll() {
+      reveals.forEach((element) => {
+        const windowHeight = window.innerHeight;
+
+        const revealTop = element.getBoundingClientRect().top;
+
+        if (revealTop < windowHeight - 100) {
+          element.classList.add("active");
+        }
+      });
+    }
+
+    window.addEventListener("scroll", revealOnScroll);
+
+    revealOnScroll();
+
+    // PARALLAX EFFECT
+
+    document.addEventListener("mousemove", (e) => {
+      const blobs = document.querySelectorAll(".blob");
+
+      blobs.forEach((blob, index) => {
+        const speed = (index + 1) * 0.01;
+
+        const x = (window.innerWidth - e.pageX * speed) / 100;
+
+        const y = (window.innerHeight - e.pageY * speed) / 100;
+
+        blob.style.transform = `translate(${x}px, ${y}px)`;
+      });
+    });
+  </script>
+</body>
+
 </html>
