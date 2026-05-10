@@ -60,7 +60,10 @@
     a {
       text-decoration: none;
     }
-
+img {
+  max-width: 100%;
+  display: block;
+}
     .container {
       width: min(1180px, calc(100% - 40px));
       margin: auto;
@@ -109,10 +112,10 @@
     /* HEADER */
 
     header {
-      position: sticky;
-      top: 16px;
-      z-index: 100;
-      margin-top: 18px;
+       position: sticky;
+  top: 12px;
+  z-index: 1000;
+  margin-top: 14px;
     }
 
     .nav {
@@ -670,39 +673,86 @@
     }
 
     @media (max-width: 640px) {
-      .hero h1 {
-        font-size: 42px;
-      }
+  .hero {
+    min-height: auto;
+    gap: 40px;
+    padding-top: 10px;
+  }
 
-      .section-title h2,
-      .whatsapp-section h2 {
-        font-size: 36px;
-      }
+  .hero h1 {
+    font-size: 42px;
+    line-height: 1.1;
+  }
 
-      .floating-card {
-        display: none;
-      }
+  .section-title h2,
+  .whatsapp-section h2,
+  .cta-section h2 {
+    font-size: 36px;
+  }
 
-      .nav {
-        flex-direction: column;
-        gap: 18px;
-      }
+  .floating-card {
+    display: none;
+  }
 
-      .nav-buttons {
-        width: 100%;
-      }
+  .nav {
+    flex-direction: column;
+    gap: 18px;
+    padding: 18px;
+  }
 
-      .btn {
-        width: 100%;
-      }
+  .nav-buttons {
+    width: 100%;
+    flex-direction: column;
+  }
 
-      section {
-        scroll-margin-top: 120px;
-      }
-      #features,
+  .nav-buttons a {
+    width: 100%;
+  }
+
+  .btn {
+    width: 100%;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+  }
+
+  .hero-buttons a {
+    width: 100%;
+  }
+
+  .whatsapp-section,
+  .cta-section {
+    padding: 32px 22px;
+  }
+  
+}
+
+
+/* FIX ANCHOR SCROLL OFFSET */
+
+#features,
 #whatsapp,
 #reviews {
   scroll-margin-top: 120px;
+}
+.nav-links a {
+  position: relative;
+}
+
+.nav-links a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -6px;
+  width: 0%;
+  height: 2px;
+  background: var(--primary);
+  transition: width 0.3s ease;
+}
+
+.nav-links a:hover::after {
+  width: 100%;
 }
   </style>
 </head>
