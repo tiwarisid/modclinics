@@ -1101,6 +1101,7 @@ function renderTreatments() {
                     <thead>
                         <tr>
                             <th>Patient</th>
+                            <th>Phone</th>
                             <th>Treatment</th>
                             <th>Diagnosis</th>
                             <th>Payment</th>
@@ -1173,6 +1174,9 @@ function loadTreatments() {
                     <strong>
                         ${escapeHtml(t.full_name)}
                     </strong>
+                </td>
+                 <td>
+                    ${escapeHtml(t.phone || '-')}
                 </td>
 
                 <td>
