@@ -149,29 +149,14 @@ body {
 
 /* Clinic Name Styling */
 .clinic-name {
-    font-size: 20px;
-    font-weight: 700;
-    color: #1f2937;
+    font-size: 14px;
+    
+    color: #2563EB;
     letter-spacing: -0.025em;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
     position: relative;
 }
 
-.clinic-name::after {
-    content: '';
-    position: absolute;
-    bottom: -2px;
-    left: 0;
-    width: 100%;
-    height: 2px;
-    background: linear-gradient(90deg, #667eea, #764ba2);
-    border-radius: 1px;
-    opacity: 0.8;
-}
+
 
 /* Content */
 .content {
