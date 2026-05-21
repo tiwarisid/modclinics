@@ -12,16 +12,16 @@
 
     <!-- Clinic -->
     <div class="menu-label">Clinic</div>
-
+    <div class="menu-item" data-section="patients">
+        <i class="fa-regular fa-user"></i>
+        <span>Patients</span>
+    </div>
     <div class="menu-item" data-section="appointments">
         <i class="fa-regular fa-calendar"></i>
         <span>Appointments</span>
     </div>
 
-    <div class="menu-item" data-section="patients">
-        <i class="fa-regular fa-user"></i>
-        <span>Patients</span>
-    </div>
+
 
     <div class="menu-item" data-section="treatments">
         <i class="fa-solid fa-stethoscope"></i>
@@ -33,7 +33,7 @@
         <span>WhatsApp</span>
     </div>
 
-    
+
 
     <!-- Settings -->
     <div class="menu-label">Settings</div>

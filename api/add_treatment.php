@@ -4,24 +4,35 @@ require '../config/db.php';
 
 header('Content-Type: application/json');
 
+// Prevent PHP notices/warnings from corrupting JSON output
+ini_set('display_errors', 0);
+error_reporting(0);
+
 if (!isset($_SESSION['clinic_id'])) {
-    echo json_encode([
-        'success' => false
-    ]);
+    echo json_encode(['success' => false, 'error' => 'Unauthorized']);
     exit;
 }
 
 try {
+    $patient_id = $_POST['patient_id'] ?? null;
+    $title = trim($_POST['title'] ?? '');
+    $diagnosis = $_POST['diagnosis'] ?? '';
+    $procedure_notes = $_POST['procedure_notes'] ?? '';
+    $prescribed_medicines = $_POST['prescribed_medicines'] ?? '';
+    $amount = !empty($_POST['amount']) ? $_POST['amount'] : 0;
+    $amount_paid = !empty($_POST['amount_paid']) ? $_POST['amount_paid'] : 0;
+    $payment_status = $_POST['payment_status'] ?? 'pending';
+    $next_followup_date = $_POST['next_followup_date'] ?? null;
 
-    $patient_id = $_POST['patient_id'];
-    $title = $_POST['title'];
-    $diagnosis = $_POST['diagnosis'];
-    $procedure_notes = $_POST['procedure_notes'];
-    $prescribed_medicines = $_POST['prescribed_medicines'];
-    $amount = $_POST['amount'];
-    $amount_paid = $_POST['amount_paid'] ?? 0;
-    $payment_status = $_POST['payment_status'];
-    $next_followup_date = $_POST['next_followup_date'];
+    if (!$patient_id || !$title) {
+        echo json_encode(['success' => false, 'error' => 'Patient and title are required']);
+        exit;
+    }
+
+    // Convert empty strings to null for date fields to avoid MySQL strict mode errors
+    if (empty($next_followup_date)) {
+        $next_followup_date = null;
+    }
 
     $stmt = $pdo->prepare("
         INSERT INTO treatments (
@@ -52,13 +63,26 @@ try {
         $next_followup_date
     ]);
 
-    echo json_encode([
-        'success' => true
-    ]);
+    // Automatically create an appointment if a follow-up date is set
+    if (!empty($next_followup_date)) {
+        $appt_datetime = $next_followup_date . ' 09:00:00'; // Default to 9 AM
+        $appt_notes = "Auto-generated follow-up for treatment: " . $title;
+        
+        $stmtAppt = $pdo->prepare("
+            INSERT INTO appointments (clinic_id, patient_id, appointment_datetime, status, notes)
+            VALUES (?, ?, ?, ?, ?)
+        ");
+        
+        $stmtAppt->execute([$_SESSION['clinic_id'], $patient_id, $appt_datetime, 'scheduled', $appt_notes]);
+    }
+
+    echo json_encode(['success' => true]);
+    exit;
 
 } catch (Exception $e) {
-
     echo json_encode([
-        'success' => false
+        'success' => false,
+        'error' => $e->getMessage()
     ]);
+    exit;
 }
