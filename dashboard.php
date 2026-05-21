@@ -132,7 +132,6 @@ function renderDashboard() {
                 <div class="metric-label">Total Patients</div>
                 <div class="metric-value" id="totalPatients">--</div>
             </div>
-
             <div class="metric-card">
                 <div class="metric-label">Appointments</div>
                 <div class="metric-value" id="appointmentsCount">--</div>
@@ -604,15 +603,30 @@ document.addEventListener("DOMContentLoaded", () => {
 function openAddPatient() {
     editingPatientId = null;
 
+    document.getElementById("patientModalTitle").textContent = "Add Patient";
     document.getElementById("p_name").value = "";
     document.getElementById("p_phone").value = "";
     document.getElementById("p_email").value = "";
 
     document.getElementById("patientModal").style.display = "flex";
 }
+
+function editPatientById(id) {
+    fetch("api/get_patient.php?id=" + id)
+        .then(res => res.json())
+        .then(p => {
+            editPatient(p);
+        })
+        .catch(err => {
+            console.error('Error fetching patient:', err);
+            alert('Error loading patient data');
+        });
+}
+
 function editPatient(patient) {
     editingPatientId = patient.id;
 
+    document.getElementById("patientModalTitle").textContent = "Edit Patient";
     document.getElementById("p_name").value = patient.full_name || "";
     document.getElementById("p_phone").value = patient.phone || "";
     document.getElementById("p_email").value = patient.email || "";
@@ -2122,7 +2136,7 @@ fetch("api/patients.php")
 
   <div class="modal-content">
 
-    <h3>Add Patient</h3>
+    <h3 id="patientModalTitle">Add Patient</h3>
 
     <div class="form-group">
       <label for="p_name">Full Name</label>
