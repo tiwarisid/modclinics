@@ -357,7 +357,8 @@ function scheduleFollowup(patientId) {
 }
 
 /* ================= PATIENTS ================= */
-
+let currentPage = 1;
+const patientsPerPage = 10;
 function renderPatients() {
     const contentArea = document.getElementById("contentArea");
 
@@ -396,50 +397,203 @@ function renderPatients() {
                         </tr>
                     </thead>
                     <tbody id="patientsTableBody">
-                        <tr><td colspan="3">Loading...</td></tr>
+                        <tr><td colspan="4">Loading...</td></tr>
                     </tbody>
                 </table>
             </div>
+            <div id="patientsPagination" class="pagination"></div>
         </div>
     `;
 
     loadPatients();
 }
 
-function loadPatients() {
+function loadPatients(page = 1) {
+
+    currentPage = page;
+
     const tbody = document.getElementById("patientsTableBody");
+    const pagination = document.getElementById("patientsPagination");
+
     const search = document.getElementById("patientSearch")?.value || "";
 
     tbody.innerHTML = `
-        <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+        <tr>
+            <td colspan="4" class="empty-state">
+                Loading...
+            </td>
+        </tr>
     `;
 
-    fetch("api/patients.php?search=" + encodeURIComponent(search))
-        .then(res => res.json())
-        .then(data => {
-            if (!data.length) {
-                tbody.innerHTML = `
-                    <tr>
-                        <td colspan="4" class="empty-state">
-                            No patients found
-                        </td>
-                    </tr>
-                `;
-                return;
-            }
+    fetch(
+        `api/patients.php?search=${encodeURIComponent(search)}&page=${page}&limit=${patientsPerPage}`
+    )
+    .then(res => res.json())
+    .then(response => {
 
-            tbody.innerHTML = data.map(p => `
-                <tr onclick="viewPatient(${p.id})" style="cursor:pointer;">
-                    <td><strong>${escapeHtml(p.full_name)}</strong></td>
-                    <td>${escapeHtml(p.phone || '-')}</td>
-                    <td>${escapeHtml(p.email || '-')}</td>
-                    <td>
-                        <button class="small-btn" onclick='event.stopPropagation(); editPatient(${JSON.stringify(p)})'>Edit</button>
-                        <button class="small-btn" onclick="event.stopPropagation(); deletePatient(${p.id})">Delete</button>
+        const patients = response.data || [];
+        const pager = response.pagination || {};
+
+        /*
+        |--------------------------------------------------------------------------
+        | Empty state
+        |--------------------------------------------------------------------------
+        */
+
+        if (!patients.length) {
+
+            tbody.innerHTML = `
+                <tr>
+                    <td colspan="4" class="empty-state">
+                        No patients found
                     </td>
                 </tr>
-            `).join("");
-        });
+            `;
+
+            pagination.innerHTML = "";
+
+            return;
+        }
+
+        /*
+        |--------------------------------------------------------------------------
+        | Render rows
+        |--------------------------------------------------------------------------
+        */
+
+        tbody.innerHTML = patients.map(p => `
+            <tr onclick="viewPatient(${p.id})" style="cursor:pointer;">
+
+                <td>
+                    <strong>${escapeHtml(p.full_name)}</strong>
+                </td>
+
+                <td>
+                    ${escapeHtml(p.phone || '-')}
+                </td>
+
+                <td>
+                    ${escapeHtml(p.email || '-')}
+                </td>
+
+                <td>
+
+                    <button 
+                        class="small-btn"
+                        onclick="event.stopPropagation(); editPatientById(${p.id})"
+                    >
+                        Edit
+                    </button>
+
+                    <button 
+                        class="small-btn"
+                        onclick="event.stopPropagation(); deletePatient(${p.id})"
+                    >
+                        Delete
+                    </button>
+
+                </td>
+
+            </tr>
+        `).join("");
+
+        /*
+        |--------------------------------------------------------------------------
+        | Render pagination
+        |--------------------------------------------------------------------------
+        */
+
+        renderPatientsPagination(pager);
+
+    })
+    .catch(err => {
+
+        console.error(err);
+
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="4" class="empty-state">
+                    Failed to load patients
+                </td>
+            </tr>
+        `;
+
+        pagination.innerHTML = "";
+    });
+}
+function renderPatientsPagination(pager) {
+
+    const container = document.getElementById("patientsPagination");
+
+    if (!container) return;
+
+    const {
+        page = 1,
+        total_pages = 1
+    } = pager;
+
+    if (total_pages <= 1) {
+        container.innerHTML = "";
+        return;
+    }
+
+    let html = `
+        <div style="display:flex; gap:6px; margin-top:15px; flex-wrap:wrap;">
+    `;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Prev
+    |--------------------------------------------------------------------------
+    */
+
+    html += `
+        <button
+            class="small-btn"
+            ${page <= 1 ? 'disabled' : ''}
+            onclick="loadPatients(${page - 1})"
+        >
+            Prev
+        </button>
+    `;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Page numbers
+    |--------------------------------------------------------------------------
+    */
+
+    for (let i = 1; i <= total_pages; i++) {
+
+        html += `
+            <button
+                class="small-btn ${i === page ? 'primary' : ''}"
+                onclick="loadPatients(${i})"
+            >
+                ${i}
+            </button>
+        `;
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Next
+    |--------------------------------------------------------------------------
+    */
+
+    html += `
+        <button
+            class="small-btn"
+            ${page >= total_pages ? 'disabled' : ''}
+            onclick="loadPatients(${page + 1})"
+        >
+            Next
+        </button>
+    `;
+
+    html += `</div>`;
+
+    container.innerHTML = html;
 }
 
 /* ================= INIT ================= */
