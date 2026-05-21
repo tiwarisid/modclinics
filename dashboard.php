@@ -1,6 +1,52 @@
 <?php require 'includes/header.php'; ?>
 <?php require 'includes/sidebar.php'; ?>
 
+<style>
+    .patients-table td {
+        padding: 8px 12px !important;
+    }
+    /* Actions Dropdown Styles */
+    .actions-dropdown {
+        position: relative;
+        display: inline-block;
+    }
+    .actions-content {
+        display: none;
+        position: absolute;
+        right: 0;
+        background-color: #fff;
+        min-width: 180px;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        z-index: 10;
+        border: 1px solid #f1f5f9;
+        border-radius: 12px;
+        padding: 6px;
+        margin-top: 4px;
+    }
+    .actions-content button {
+        width: 100%;
+        text-align: left;
+        background: none;
+        border: none;
+        padding: 8px 12px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #4b5563;
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    .actions-content button:hover { 
+        background-color: #f8fafc; 
+        color: #111827;
+    }
+    .actions-content i {
+        color: #94a3b8;
+        font-size: 14px;
+    }
+    .actions-dropdown:hover .actions-content { display: block; }
+</style>
 <div class="main">
     <div class="topbar">
         <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name']) ?></div>
@@ -15,6 +61,10 @@
     let editingTreatmentId = null;
     let editingUserId = null;
     let isConvertingFollowup = false;
+    let currentTodayApptPage = 1;
+    let currentFollowupPage = 1;
+    let currentApptPage = 1;
+    let currentTreatmentPage = 1;
 function escapeHtml(text) {
     const div = document.createElement("div");
     div.innerText = text;
@@ -49,6 +99,8 @@ function renderDashboard() {
     const currentMonth = today.substring(0, 7);
     const currentYear = today.substring(0, 4);
     const currentMonthNum = today.substring(5, 7);
+    currentTodayApptPage = 1;
+    currentFollowupPage = 1;
 
     contentArea.innerHTML = `
         <div class="dashboard-header">
@@ -101,7 +153,7 @@ function renderDashboard() {
                         <option value="02">February</option>
                         <option value="03">March</option>
                         <option value="04">April</option>
-                        <option value="05" selected>May</option>
+                        <option value="05">May</option>
                         <option value="06">June</option>
                         <option value="07">July</option>
                         <option value="08">August</option>
@@ -170,6 +222,7 @@ function renderDashboard() {
                             </tbody>
                         </table>
                     </div>
+                    <div id="todayApptPagination" class="pagination"></div>
                 </div>
             </div>
 
@@ -193,13 +246,14 @@ function renderDashboard() {
                             </tbody>
                         </table>
                     </div>
+                    <div id="followupPagination" class="pagination"></div>
                 </div>
             </div>
         </div>
     `;
 
     initializeYearDropdown(currentYear, currentMonthNum);
-    document.getElementById('dashFilterMonthName').value = currentMonth;
+    document.getElementById('dashFilterMonthName').value = currentMonthNum;
     loadDashboardStats();
 }
 
@@ -263,24 +317,30 @@ function loadDashboardStats() {
         });
 }
 
-function loadTodayAppointments() {
+function loadTodayAppointments(page = 1) {
+    currentTodayApptPage = page;
     const tbody = document.getElementById('todayAppointmentsTable');
+    const pagination = document.getElementById('todayApptPagination');
     const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
     const emptyText = filterType === 'today' ? 'No appointments today' : 'No appointments found';
     
-    const query = getDashboardFilterQuery();
+    const query = getDashboardFilterQuery() + `&page=${page}&limit=5`;
     fetch('api/today_appointments.php?' + query)
         .then(res => res.json())
-        .then(data => {
-            if (!data.length) {
+        .then(response => {
+            const appointments = response.data || (Array.isArray(response) ? response : []);
+            const pager = response.pagination || null;
+
+            if (!appointments.length) {
                 tbody.innerHTML = `<tr><td colspan="5" class="empty-state">${emptyText}</td></tr>`;
+                if (pagination) pagination.innerHTML = "";
                 return;
             }
 
-            tbody.innerHTML = data.slice(0, 5).map(a => `
+            tbody.innerHTML = appointments.map(a => `
                 <tr>
                     <td>${formatTime(a.appointment_datetime)}</td>
-                    <td><strong>${escapeHtml(a.full_name)}</strong></td>
+                    <td>${escapeHtml(a.full_name)}</td>
                     <td>${escapeHtml(a.phone || 'N/A')}</td>
                     <td><span class="status-badge status-${a.status.replace(/_/g, '-')}">${escapeHtml(a.status)}</span></td>
                     <td>
@@ -288,6 +348,8 @@ function loadTodayAppointments() {
                     </td>
                 </tr>
             `).join('');
+
+            renderGenericPagination('todayApptPagination', pager, loadTodayAppointments);
         })
         .catch(err => {
             console.error('Error loading today appointments:', err);
@@ -295,23 +357,29 @@ function loadTodayAppointments() {
         });
 }
 
-function loadFollowupPatients() {
+function loadFollowupPatients(page = 1) {
+    currentFollowupPage = page;
     const tbody = document.getElementById('followupPatientsTable');
+    const pagination = document.getElementById('followupPagination');
     const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
     const emptyText = filterType === 'today' ? 'No follow-ups due today' : 'No follow-ups found';
     
-    const query = getDashboardFilterQuery();
+    const query = getDashboardFilterQuery() + `&page=${page}&limit=5`;
     fetch('api/followup_patients.php?' + query)
         .then(res => res.json())
-        .then(data => {
-            if (!data.length) {
+        .then(response => {
+            const patients = response.data || (Array.isArray(response) ? response : []);
+            const pager = response.pagination || null;
+
+            if (!patients.length) {
                 tbody.innerHTML = `<tr><td colspan="4" class="empty-state">${emptyText}</td></tr>`;
+                if (pagination) pagination.innerHTML = "";
                 return;
             }
 
-            tbody.innerHTML = data.slice(0, 5).map(p => `
+            tbody.innerHTML = patients.map(p => `
                 <tr>
-                    <td><strong>${escapeHtml(p.full_name)}</strong></td>
+                    <td>${escapeHtml(p.full_name)}</td>
                     <td>${formatDate(p.next_followup_date)}</td>
                     <td>${escapeHtml(p.phone || 'N/A')}</td>
                     <td>
@@ -319,6 +387,8 @@ function loadFollowupPatients() {
                     </td>
                 </tr>
             `).join('');
+
+            renderGenericPagination('followupPagination', pager, loadFollowupPatients);
         })
         .catch(err => {
             console.error('Error loading follow-up patients:', err);
@@ -381,11 +451,11 @@ function renderPatients() {
             oninput="loadPatients()"
             style="padding:6px 10px; border:1px solid #ddd; border-radius:6px;"
         >
-        <button class="small-btn primary" onclick="openAddPatient()">+ Add Patient</button>
+        <button class="small-btn" onclick="openAddPatient()">+ Add Patient</button>
     </div>
 </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap" style="max-height: calc(100vh - 260px); overflow-y: auto;">
                 <table class="patients-table">
                     <thead>
                         <tr>
@@ -461,10 +531,10 @@ function loadPatients(page = 1) {
         */
 
         tbody.innerHTML = patients.map(p => `
-            <tr onclick="viewPatient(${p.id})" style="cursor:pointer;">
+            <tr>
 
                 <td>
-                    <strong>${escapeHtml(p.full_name)}</strong>
+                    ${escapeHtml(p.full_name)}
                 </td>
 
                 <td>
@@ -476,21 +546,16 @@ function loadPatients(page = 1) {
                 </td>
 
                 <td>
-
-                    <button 
-                        class="small-btn"
-                        onclick="event.stopPropagation(); editPatientById(${p.id})"
-                    >
-                        Edit
-                    </button>
-
-                    <button 
-                        class="small-btn"
-                        onclick="event.stopPropagation(); deletePatient(${p.id})"
-                    >
-                        Delete
-                    </button>
-
+                    <div class="actions-dropdown">
+                        <button class="small-btn">Actions <i class="fa-solid fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i></button>
+                        <div class="actions-content">
+                            <button onclick="openAddAppointment(${p.id})"><i class="fa-regular fa-calendar" style="width: 18px;"></i> Add Appt</button>
+                            <button onclick="openAddTreatment(${p.id})"><i class="fa-solid fa-stethoscope" style="width: 18px;"></i> Add Treatment</button>
+                            <div style="border-top: 1px solid #eee; margin: 4px 0;"></div>
+                            <button onclick="editPatientById(${p.id})"><i class="fa-regular fa-edit" style="width: 18px;"></i> Edit Info</button>
+                            <button onclick="deletePatient(${p.id})" style="color: #dc2626;"><i class="fa-regular fa-trash-can" style="width: 18px;"></i> Delete</button>
+                        </div>
+                    </div>
                 </td>
 
             </tr>
@@ -537,7 +602,7 @@ function renderPatientsPagination(pager) {
     }
 
     let html = `
-        <div style="display:flex; gap:6px; margin-top:15px; flex-wrap:wrap;">
+        <div style="display:flex; gap:6px; margin-top:15px; flex-wrap:wrap; justify-content: center;">
     `;
 
     /*
@@ -695,28 +760,6 @@ function deletePatient(id) {
         }
     });
 }
-function viewPatient(id) {
-    fetch("api/get_patient.php?id=" + id)
-        .then(res => res.json())
-        .then(p => {
-            const contentArea = document.getElementById("contentArea");
-
-            contentArea.innerHTML = `
-                <div class="section-card">
-                    <h2>${escapeHtml(p.full_name)}</h2>
-                    
-                    <p><strong>Phone:</strong> ${escapeHtml(p.phone || '-')}</p>
-                    <p><strong>Email:</strong> ${escapeHtml(p.email || '-')}</p>
-                    <p><strong>Notes:</strong> ${escapeHtml(p.notes || '-')}</p>
-
-                    <br>
-                    <button class="small-btn" onclick="renderSection('patients')">
-                        ← Back to Patients
-                    </button>
-                </div>
-            `;
-        });
-}
 
 //Appointments
 /* ================= APPOINTMENTS ================= */
@@ -758,7 +801,7 @@ function renderAppointments() {
                     >
 
                     <button 
-                        class="small-btn primary"
+                        class="small-btn"
                         onclick="openAddAppointment()"
                     >
                         + Add Appointment
@@ -767,7 +810,7 @@ function renderAppointments() {
                 </div>
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap" style="max-height: calc(100vh - 260px); overflow-y: auto;">
                 <table class="patients-table">
 
                     <thead>
@@ -790,6 +833,7 @@ function renderAppointments() {
 
                 </table>
             </div>
+            <div id="appointmentsPagination" class="pagination"></div>
         </div>
     `;
 
@@ -798,9 +842,11 @@ function renderAppointments() {
 
 /* ================= LOAD ================= */
 
-function loadAppointments() {
+function loadAppointments(page = 1) {
+    currentApptPage = page;
 
     const tbody = document.getElementById("appointmentsTableBody");
+    const pagination = document.getElementById("appointmentsPagination");
 
     const search =
         document.getElementById("appointmentSearch")?.value || "";
@@ -814,13 +860,14 @@ function loadAppointments() {
     `;
 
     fetch(
-        "api/appointments.php?search=" +
-        encodeURIComponent(search)
+        `api/appointments.php?search=${encodeURIComponent(search)}&page=${page}&limit=10`
     )
     .then(res => res.json())
-    .then(data => {
+    .then(response => {
+        const appointments = response.data || (Array.isArray(response) ? response : []);
+        const pager = response.pagination || null;
 
-        if (!data.length) {
+        if (!appointments.length) {
 
             tbody.innerHTML = `
                 <tr>
@@ -829,21 +876,16 @@ function loadAppointments() {
                     </td>
                 </tr>
             `;
+            if (pagination) pagination.innerHTML = "";
 
             return;
         }
+        tbody.innerHTML = appointments.map(a => `
 
-        tbody.innerHTML = data.map(a => `
-
-            <tr
-                onclick="viewAppointment(${a.id})"
-                style="cursor:pointer;"
-            >
+            <tr>
 
                 <td>
-                    <strong>
-                        ${escapeHtml(a.full_name)}
-                    </strong>
+                    ${escapeHtml(a.full_name)}
                 </td>
 
                 <td>
@@ -882,19 +924,29 @@ function loadAppointments() {
 
         `).join("");
 
+        renderGenericPagination('appointmentsPagination', pager, loadAppointments);
     });
 }
 
 /* ================= ADD ================= */
 
-function openAddAppointment() {
+function openAddAppointment(patientId = null) {
 
     editingAppointmentId = null;
     isConvertingFollowup = false;
 
     document.getElementById("appointmentModalTitle").textContent = "Add Appointment";
-    document.getElementById("a_patient").value = "";
-    
+
+    // Handle Patient context
+    const patientGroup = document.getElementById("a_patient_group");
+    if (patientId) {
+        patientGroup.style.display = "none";
+        document.getElementById("a_patient").value = patientId;
+    } else {
+        patientGroup.style.display = "block";
+        loadPatientOptions();
+    }
+
     // Set default date to today
     const today = new Date().toISOString().split('T')[0];
     document.getElementById("a_date").value = today;
@@ -907,8 +959,6 @@ function openAddAppointment() {
     document.getElementById("a_date").min = today;
 
     document.getElementById("appointmentModal").style.display = "flex";
-
-    loadPatientOptions();
 }
 
 /* ================= EDIT ================= */
@@ -951,6 +1001,7 @@ function editAppointment(appointmentData) {
 
 function populateAppointmentForm(appointment) {
     editingAppointmentId = appointment.id;
+    document.getElementById("a_patient_group").style.display = "block";
 
     // Parse datetime - handle different formats
     const datetime = appointment.appointment_datetime;
@@ -1115,74 +1166,14 @@ function deleteAppointment(id) {
 
 }
 
-/* ================= VIEW ================= */
-
-function viewAppointment(id) {
-
-    fetch("api/get_appointment.php?id=" + id)
-    .then(res => res.json())
-    .then(a => {
-
-        const contentArea =
-            document.getElementById("contentArea");
-
-        contentArea.innerHTML = `
-
-            <div class="section-card">
-
-                <h2>
-                    Appointment
-                </h2>
-
-                <p>
-                    <strong>Patient:</strong>
-                    ${escapeHtml(a.full_name)}
-                </p>
-
-                <p>
-                    <strong>Phone:</strong>
-                    ${escapeHtml(a.phone || '-')}
-                </p>
-
-                <p>
-                    <strong>Date & Time:</strong>
-                    ${formatDateTime(a.appointment_datetime)}
-                </p>
-
-                <p>
-                    <strong>Status:</strong>
-                    ${escapeHtml(a.status)}
-                </p>
-
-                <p>
-                    <strong>Notes:</strong>
-                    ${escapeHtml(a.notes || '-')}
-                </p>
-
-                <br>
-
-                <button
-                    class="small-btn"
-                    onclick="renderSection('appointments')"
-                >
-                    ← Back to Appointments
-                </button>
-
-            </div>
-
-        `;
-
-    });
-
-}
-
 /* ================= LOAD PATIENT OPTIONS ================= */
 
 function loadPatientOptions(selectedId = "") {
 
-fetch("api/patients.php")
+fetch("api/patients.php?limit=1000")
 .then(res => res.json())
-.then(data => {
+.then(response => {
+    const data = response.data || (Array.isArray(response) ? response : []);
 
     const select =
         document.getElementById("a_patient");
@@ -1262,7 +1253,7 @@ function renderTreatments() {
 
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap" style="max-height: calc(100vh - 260px); overflow-y: auto;">
 
                 <table class="patients-table">
 
@@ -1289,6 +1280,7 @@ function renderTreatments() {
                 </table>
 
             </div>
+            <div id="treatmentsPagination" class="pagination"></div>
 
         </div>
     `;
@@ -1296,9 +1288,11 @@ function renderTreatments() {
     loadTreatments();
 }
 
-function loadTreatments() {
+function loadTreatments(page = 1) {
+    currentTreatmentPage = page;
 
     const tbody = document.getElementById("treatmentsTableBody");
+    const pagination = document.getElementById("treatmentsPagination");
 
     const search =
         document.getElementById("treatmentSearch")?.value || "";
@@ -1312,13 +1306,14 @@ function loadTreatments() {
     `;
 
     fetch(
-        "api/treatments.php?search=" +
-        encodeURIComponent(search)
+        `api/treatments.php?search=${encodeURIComponent(search)}&page=${page}&limit=10`
     )
     .then(res => res.json())
-    .then(data => {
+    .then(response => {
+        const treatments = response.data || (Array.isArray(response) ? response : []);
+        const pager = response.pagination || null;
 
-        if (!data.length) {
+        if (!treatments.length) {
 
             tbody.innerHTML = `
                 <tr>
@@ -1327,21 +1322,16 @@ function loadTreatments() {
                     </td>
                 </tr>
             `;
+            if (pagination) pagination.innerHTML = "";
 
             return;
         }
+        tbody.innerHTML = treatments.map(t => `
 
-        tbody.innerHTML = data.map(t => `
-
-            <tr
-                onclick="viewTreatment(${t.id})"
-                style="cursor:pointer;"
-            >
+            <tr>
 
                 <td>
-                    <strong>
-                        ${escapeHtml(t.full_name)}
-                    </strong>
+                    ${escapeHtml(t.full_name)}
                 </td>
                  <td>
                     ${escapeHtml(t.phone || '-')}
@@ -1387,6 +1377,7 @@ function loadTreatments() {
             </tr>
 
         `).join("");
+        renderGenericPagination('treatmentsPagination', pager, loadTreatments);
 
     });
 }
@@ -1409,11 +1400,19 @@ function calculatePendingAmount() {
     }
 }
 
-function openAddTreatment() {
-    loadPatientsDropdown();
+function openAddTreatment(patientId = null) {
     editingTreatmentId = null;
     
-    document.getElementById("t_patient").value = "";
+    // Handle Patient context
+    const patientGroup = document.getElementById("t_patient_group");
+    if (patientId) {
+        patientGroup.style.display = "none";
+        document.getElementById("t_patient").value = patientId;
+    } else {
+        patientGroup.style.display = "block";
+        loadPatientsDropdown();
+    }
+
     document.getElementById("t_title").value = "";
     document.getElementById("t_diagnosis").value = "";
     document.getElementById("t_notes").value = "";
@@ -1430,6 +1429,7 @@ function openAddTreatment() {
 function editTreatment(treatment) {
 
     editingTreatmentId = treatment.id;
+    document.getElementById("t_patient_group").style.display = "block";
     
     loadPatientsDropdown(treatment.patient_id);
 
@@ -1582,74 +1582,6 @@ function deleteTreatment(id) {
     });
 }
 
-function viewTreatment(id) {
-
-    fetch("api/get_treatment.php?id=" + id)
-        .then(res => res.json())
-        .then(t => {
-
-            const contentArea =
-                document.getElementById("contentArea");
-
-            contentArea.innerHTML = `
-
-                <div class="section-card">
-
-                    <h2>
-                        ${escapeHtml(t.title)}
-                    </h2>
-
-                    <p>
-                        <strong>Patient:</strong>
-                        ${escapeHtml(t.full_name || '-')}
-                    </p>
-
-                    <p>
-                        <strong>Diagnosis:</strong>
-                        ${escapeHtml(t.diagnosis || '-')}
-                    </p>
-
-                    <p>
-                        <strong>Procedure Notes:</strong>
-                        ${escapeHtml(t.procedure_notes || '-')}
-                    </p>
-
-                    <p>
-                        <strong>Medicines:</strong>
-                        ${escapeHtml(t.prescribed_medicines || '-')}
-                    </p>
-
-                    <p>
-                        <strong>Amount:</strong>
-                        ₹${escapeHtml(t.amount || '0')}
-                    </p>
-
-                    <p>
-                        <strong>Payment Status:</strong>
-                        ${escapeHtml(t.payment_status || '-')}
-                    </p>
-
-                    <p>
-                        <strong>Follow-up:</strong>
-                        ${escapeHtml(t.next_followup_date || '-')}
-                    </p>
-
-                    <br>
-
-                    <button
-                        class="small-btn"
-                        onclick="renderSection('treatments')"
-                    >
-                        ← Back to Treatments
-                    </button>
-
-                </div>
-
-            `;
-
-        });
-}
-
 /* ================= USERS ================= */
 
 function renderUsers() {
@@ -1675,7 +1607,7 @@ function renderUsers() {
                 </button>
             </div>
 
-            <div class="table-wrap">
+            <div class="table-wrap" style="max-height: calc(100vh - 260px); overflow-y: auto;">
                 <table class="patients-table">
                     <thead>
                         <tr>
@@ -1719,7 +1651,7 @@ function loadUsers() {
 
             tbody.innerHTML = data.map(u => `
                 <tr>
-                    <td><strong>${escapeHtml(u.first_name + ' ' + u.last_name)}</strong></td>
+                    <td>${escapeHtml(u.first_name + ' ' + u.last_name)}</td>
                     <td>${escapeHtml(u.email)}</td>
                     <td>${formatDate(u.created_at)}</td>
                     <td>
@@ -2131,6 +2063,51 @@ fetch("api/patients.php")
 
 });
 }
+
+function renderGenericPagination(containerId, pager, loadFunc) {
+    const container = document.getElementById(containerId);
+    if (!container || !pager || pager.total_pages <= 1) {
+        if (container) container.innerHTML = "";
+        return;
+    }
+
+    const { page = 1, total_pages = 1 } = pager;
+
+    let html = `<div style="display:flex; gap:6px; margin-top:15px; flex-wrap:wrap; justify-content: center;">`;
+
+    // Prev
+    html += `
+        <button class="small-btn" ${page <= 1 ? 'disabled' : ''} onclick="${loadFunc.name}(${page - 1})">
+            Prev
+        </button>
+    `;
+
+    // Page numbers - simplified for smaller containers
+    const start = Math.max(1, page - 2);
+    const end = Math.min(total_pages, page + 2);
+
+    if (start > 1) html += `<span style="padding: 6px;">...</span>`;
+
+    for (let i = start; i <= end; i++) {
+        html += `
+            <button class="small-btn ${i === page ? 'primary' : ''}" onclick="${loadFunc.name}(${i})">
+                ${i}
+            </button>
+        `;
+    }
+
+    if (end < total_pages) html += `<span style="padding: 6px;">...</span>`;
+
+    // Next
+    html += `
+        <button class="small-btn" ${page >= total_pages ? 'disabled' : ''} onclick="${loadFunc.name}(${page + 1})">
+            Next
+        </button>
+    `;
+
+    html += `</div>`;
+    container.innerHTML = html;
+}
 </script>
 <div id="patientModal" class="modal" style="display:none;">
 
@@ -2174,7 +2151,7 @@ fetch("api/patients.php")
 
     <div class="treatment-grid">
 
-      <div class="form-group full-width">
+      <div class="form-group full-width" id="t_patient_group">
         <label for="t_patient">Patient</label>
 
         <select id="t_patient">
@@ -2295,7 +2272,7 @@ fetch("api/patients.php")
       Add Appointment
     </h3>
 
-    <div class="form-group">
+    <div class="form-group" id="a_patient_group">
       <label for="a_patient">Patient</label>
 
       <select id="a_patient">

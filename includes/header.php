@@ -18,26 +18,31 @@ if (!isset($_SESSION['user_id'])) {
 
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<!-- Google Fonts: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
 <style>
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    letter-spacing: -0.01em;
 }
 
 body {
     display: flex;
     height: 100vh;
-    background: #f4f6f8;
+    background: #f9fafb;
 }
 
 /* Sidebar */
 .sidebar {
     width: 250px;
     background: #ffffff;
-    border-right: 1px solid #e5e7eb;
+    border-right: 1px solid #f1f5f9;
     padding: 20px 16px;
     transition: width 0.3s;
     position: relative;
@@ -58,10 +63,12 @@ body {
 
 /* Menu Labels */
 .menu-label {
-    font-size: 11px;
-    color: #9ca3af;
+    font-size: 12px;
+    color: #94a3b8;
     margin: 16px 0 6px;
     text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.05em;
 }
 
 /* Menu Items */
@@ -72,9 +79,9 @@ body {
     padding: 10px;
     border-radius: 6px;
     cursor: pointer;
-    color: #6b7280;
+    color: #4b5563;
     font-size: 14px;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
     text-decoration: none;
 }
 
@@ -85,13 +92,14 @@ body {
 }
 
 .menu-item:hover {
-    background: #f1f5f9;
-    color: #374151;
+    background: #f8fafc;
+    color: #111827;
 }
 
 .menu-item.active {
-    background: #e0e7ff;
-    color: #2563EB;
+    background: #f1f5f9;
+    color: #111827;
+    font-weight: 500;
 }
 
 /* Collapse */
@@ -110,8 +118,8 @@ body {
     top: 60px;
     right: -16px;
     background: #ffffff;
-    color: #374151;
-    border: 1px solid #d1d5db;
+    color: #64748b;
+    border: 1px solid #f1f5f9;
     border-radius: 50%;
     width: 32px;
     height: 32px;
@@ -122,7 +130,9 @@ body {
 }
 
 .toggle-btn:hover {
-    background: #f9fafb;
+    background: #ffffff;
+    color: #111827;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
 /* Main */
@@ -136,7 +146,7 @@ body {
 .topbar {
     height: 60px;
     background: white;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #f1f5f9;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -149,10 +159,10 @@ body {
 
 /* Clinic Name Styling */
 .clinic-name {
-    font-size: 14px;
-    
-    color: #2563EB;
-    letter-spacing: -0.025em;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000000;
+    letter-spacing: -0.03em;
     position: relative;
 }
 
@@ -173,7 +183,7 @@ body {
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
     flex-wrap: wrap;
     gap: 16px;
 }
@@ -183,10 +193,10 @@ body {
     gap: 20px;
     align-items: center;
     flex-wrap: wrap;
-    background: #f9fafb;
+    background: #ffffff;
     padding: 12px 16px;
     border-radius: 8px;
-    border: 1px solid #e5e7eb;
+    border: 1px solid #f1f5f9;
 }
 
 .dashboard-filters label {
@@ -205,17 +215,18 @@ body {
 
 .dashboard-filters input[type="date"],
 .dashboard-filters input[type="month"] {
-    padding: 6px 8px;
-    border: 1px solid #d1d5db;
-    border-radius: 4px;
+    padding: 8px 10px;
+    border: 1px solid #f1f5f9;
+    border-radius: 6px;
     font-size: 13px;
+    background: #f9fafb;
 }
 
 .dashboard-filters input[type="date"]:focus,
 .dashboard-filters input[type="month"]:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
 }
 
 .dashboard-header h2 {
@@ -239,37 +250,38 @@ body {
 .metrics-grid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 16px;
-    margin-bottom: 24px;
+    gap: 20px;
+    margin-bottom: 32px;
 }
 
 .metric-card {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
-    padding: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+    border: 1px solid #f1f5f9;
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: none;
     transition: all 0.2s;
 }
 
 .metric-card:hover {
-    border-color: #2563eb;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    border-color: #e2e8f0;
+    transform: translateY(-2px);
 }
 
 .metric-label {
-    font-size: 13px;
-    color: #6b7280;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 14px;
+    color: #64748b;
+    text-transform: none;
+    letter-spacing: normal;
     margin-bottom: 8px;
-    font-weight: 600;
+    font-weight: 500;
 }
 
 .metric-value {
-    font-size: 28px;
-    font-weight: 700;
+    font-size: 32px;
+    font-weight: 600;
     color: #111827;
+    letter-spacing: -0.04em;
 }
 
 .metric-value.currency {
@@ -333,8 +345,8 @@ body {
 /* ===== Panel ===== */
 .panel {
     background: #ffffff;
-    border: 1px solid #e5e7eb;
-    border-radius: 12px;
+    border: 1px solid #f1f5f9;
+    border-radius: 16px;
     overflow: hidden;
 }
 
@@ -343,24 +355,26 @@ body {
     justify-content: space-between;
     align-items: center;
     padding: 14px 16px;
-    border-bottom: 1px solid #e5e7eb;
+    border-bottom: 1px solid #f1f5f9;
 }
 
 .panel-title {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 600;
     color: #111827;
 }
 
 /* ===== Button ===== */
 .small-btn {
-    border: 1px solid #d1d5db;
-    background: #fff;
-    color: #374151;
-    border-radius: 6px;
-    padding: 6px 12px;
-    font-size: 13px;
+    border: 1px solid #f1f5f9;
+    background: #f8fafc;
+    color: #475569;
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 14px;
+    font-weight: 500;
     cursor: pointer;
+    transition: all 0.15s ease;
 }
 
 .small-btn:hover {
@@ -368,9 +382,15 @@ body {
 }
 
 .small-btn.primary {
-    border-color: #2563eb;
-    color: #1d4ed8;
-    font-weight: 500;
+    background: #000000;
+    border-color: #000000;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.small-btn.primary:hover {
+    background: #1a1a1a;
+    color: #ffffff;
 }
 
 /* ===== Table ===== */
@@ -442,8 +462,8 @@ body {
 .modal-content input[type="date"]:focus,
 .modal-content input[type="time"]:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
 }
 
 .modal-content select {
@@ -461,8 +481,8 @@ body {
 
 .modal-content select:focus {
     outline: none;
-    border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    border-color: #111827;
+    box-shadow: 0 0 0 3px rgba(17, 24, 39, 0.05);
 }
 
 .modal-actions {
@@ -545,8 +565,8 @@ body {
 .form-group select:focus,
 .form-group textarea:focus{
   outline:none;
-  border-color:#2563eb;
-  box-shadow:0 0 0 3px rgba(37,99,235,0.10);
+  border-color:#111827;
+  box-shadow:0 0 0 3px rgba(17, 24, 39, 0.05);
 }
 
 .form-row{
