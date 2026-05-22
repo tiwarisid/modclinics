@@ -1309,7 +1309,7 @@ function loadTreatments(page = 1) {
             <tr>
 
                 <td>
-                    ${escapeHtml(t.full_name)}
+                    ${escapeHtml(t.patient_name)}
                 </td>
                  <td>
                     ${escapeHtml(t.phone || '-')}
@@ -1430,7 +1430,7 @@ function editTreatment(treatment) {
 
     patientSelect.style.display = "none"; 
     patientNameDisplay.style.display = "block"; 
-    patientNameDisplay.textContent = treatment.full_name;
+    patientNameDisplay.textContent = treatment.patient_name;
     patientIdHidden.value = treatment.patient_id;
 
     patientSelect.onchange = null;
@@ -1556,7 +1556,10 @@ function saveTreatment() {
                 loadAppointments();
             }
 
-            loadTreatments();
+            // Refresh treatments data if on treatments page
+            if (document.getElementById('treatmentsTableBody')) {
+                loadTreatments();
+            }
             showToast(editingTreatmentId ? "Treatment updated successfully" : "Treatment added successfully");
         } else {
             showToast(data.message || data.error || (res.ok ? "Operation failed" : "Server Error (" + res.status + ")"), "error");

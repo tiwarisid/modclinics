@@ -31,7 +31,7 @@ try {
                 t.payment_status,
                 t.next_followup_date,
                 t.created_at,
-                p.full_name,
+                p.full_name AS patient_name,
                 p.phone
             FROM treatments t
             JOIN patients p ON t.patient_id = p.id
@@ -70,7 +70,7 @@ try {
                 t.payment_status,
                 t.next_followup_date,
                 t.created_at,
-                p.full_name,
+                p.full_name AS patient_name,
                 p.phone
             FROM treatments t
             JOIN patients p ON t.patient_id = p.id

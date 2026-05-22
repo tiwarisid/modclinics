@@ -29,6 +29,17 @@ try {
         exit;
     }
 
+    // Check if patient exists and belongs to this clinic
+    $stmt = $pdo->prepare("SELECT id FROM patients WHERE id = ? AND clinic_id = ?");
+    $stmt->execute([$patient_id, $_SESSION['clinic_id']]);
+    if (!$stmt->fetch()) {
+        echo json_encode([
+            'success' => false,
+            'error' => 'Patient not found'
+        ]);
+        exit;
+    }
+
     // Convert empty strings to null for date fields to avoid MySQL strict mode errors
     if (empty($next_followup_date)) {
         $next_followup_date = null;
@@ -63,6 +74,8 @@ try {
         $next_followup_date
     ]);
 
+    $treatment_id = $pdo->lastInsertId();
+
     // Automatically create an appointment if a follow-up date is set
     if (!empty($next_followup_date)) {
         $appt_datetime = $next_followup_date . ' 09:00:00'; // Default to 9 AM
@@ -76,7 +89,11 @@ try {
         $stmtAppt->execute([$_SESSION['clinic_id'], $patient_id, $appt_datetime, 'scheduled', $appt_notes]);
     }
 
-    echo json_encode(['success' => true]);
+    echo json_encode([
+        'success' => true,
+        'id' => $treatment_id,
+        'patient_id' => $patient_id
+    ]);
     exit;
 
 } catch (Exception $e) {
