@@ -20,6 +20,24 @@
         overflow: hidden; /* Prevent double scrollbars since .main handles it */
     }
 
+    /* Logo styling for branding consistency */
+    .logo {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        text-decoration: none;
+        color: var(--text);
+        font-weight: 800;
+        font-size: 20px;
+        letter-spacing: -0.5px;
+    }
+
+    .logo img {
+        height: 60px;
+        width: auto;
+        object-fit: contain;
+    }
+
     /* Grid Pattern Overlay */
     .main::before {
         content: "";

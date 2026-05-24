@@ -93,8 +93,8 @@ body::before {
 }
 
 .logo img {
-    height: 32px;
-    width: 32px;
+    height: 60px;
+    width: auto;
     object-fit: contain;
 }
 
@@ -237,7 +237,7 @@ input:focus {
 <div class="blob blob-2"></div>
 
 <a href="index.html" class="logo">
-    <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
+    <img src="img/etu_logo.png" alt="ETU Clinic Logo">
     ETU Clinics
 </a>
 

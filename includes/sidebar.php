@@ -2,7 +2,7 @@
 
     <div class="sidebar-header">
         <div class="logo">
-            <img src="./img/etu_clinic.png" alt="ETU Clinic Logo">
+            <img src="img/etu_logo.png" alt="ETU Clinic Logo">
         </div>
         <div class="clinic-info">
             <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
