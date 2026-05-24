@@ -87,12 +87,13 @@
     }
 
     .patients-table td {
-        padding: 14px 16px !important;
+        padding: 10px 16px !important;
         font-size: 14px;
     }
 
     .patients-table th {
         background: transparent !important;
+        padding: 10px 16px !important;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
         text-transform: uppercase;
         font-size: 11px;
@@ -436,7 +437,7 @@ function renderDashboard() {
 
         <div class="panel">
             <div class="panel-header">
-                <div class="panel-title">Today's Appointments</div>
+                <div class="panel-title">Appointments List</div>
             </div>
             <div class="table-wrap">
                 <table class="patients-table">
@@ -1002,6 +1003,10 @@ function loadAppointments(page = 1) {
     const tbody = document.getElementById("appointmentsTableBody");
     const paginationContainer = document.getElementById("appointmentsPagination");
 
+    if (!tbody) {
+        return; // Table not rendered yet, skip loading
+    }
+
     const search =
         document.getElementById("appointmentSearch")?.value || "";
 
@@ -1470,6 +1475,10 @@ function loadTreatments(page = 1) {
     const tbody = document.getElementById("treatmentsTableBody");
     const pagination = document.getElementById("treatmentsPagination");
 
+    if (!tbody) {
+        return; // Table not rendered yet, skip loading
+    }
+
     const search =
         document.getElementById("treatmentSearch")?.value || "";
 
@@ -1620,37 +1629,51 @@ function openAddTreatment(patientId = null, patientName = '') {
     initPickers();
 }
 
-function editTreatment(treatment) {
+function editTreatment(treatmentData) {
+    let treatmentId;
+    let treatment;
 
+    if (typeof treatmentData === 'number' || typeof treatmentData === 'string') {
+        treatmentId = treatmentData;
+    } else {
+        treatment = treatmentData;
+        treatmentId = treatment.id;
+    }
+
+    if (treatment) {
+        populateTreatmentForm(treatment);
+    } else {
+        fetch('api/get_treatment.php?id=' + treatmentId)
+            .then(res => res.json())
+            .then(fetchedTreatment => {
+                populateTreatmentForm(fetchedTreatment);
+            })
+            .catch(err => {
+                console.error('Error fetching treatment:', err);
+                showToast('Error loading treatment data', 'error');
+            });
+    }
+}
+
+function populateTreatmentForm(treatment) {
     editingTreatmentId = treatment.id;
 
     const patientSelect = document.getElementById("t_patient_select");
     const patientNameDisplay = document.getElementById("t_patient_name_display");
     const patientIdHidden = document.getElementById("t_patient_id_for_api");
 
-    patientSelect.style.display = "none"; 
-    patientNameDisplay.style.display = "block"; 
+    patientSelect.style.display = "none";
+    patientNameDisplay.style.display = "block";
     patientNameDisplay.textContent = treatment.patient_name;
     patientIdHidden.value = treatment.patient_id;
 
     patientSelect.onchange = null;
-    document.getElementById("t_title").value =
-        treatment.title || "";
-
-    document.getElementById("t_diagnosis").value =
-        treatment.diagnosis || "";
-
-    document.getElementById("t_notes").value =
-        treatment.procedure_notes || "";
-
-    document.getElementById("t_medicines").value =
-        treatment.prescribed_medicines || "";
-
-    document.getElementById("t_amount").value =
-        treatment.amount || "";
-
-    document.getElementById("t_amount_paid").value =
-        treatment.amount_paid || "";
+    document.getElementById("t_title").value = treatment.title || "";
+    document.getElementById("t_diagnosis").value = treatment.diagnosis || "";
+    document.getElementById("t_notes").value = treatment.procedure_notes || "";
+    document.getElementById("t_medicines").value = treatment.prescribed_medicines || "";
+    document.getElementById("t_amount").value = treatment.amount || "";
+    document.getElementById("t_amount_paid").value = treatment.amount_paid || "";
 
     // Calculate pending amount
     const total = parseFloat(treatment.amount) || 0;
@@ -1658,14 +1681,10 @@ function editTreatment(treatment) {
     const pending = Math.max(0, total - paid);
     document.getElementById("t_amount_pending").value = pending.toFixed(2);
 
-    document.getElementById("t_payment_status").value =
-        treatment.payment_status || "pending";
-
-    document.getElementById("t_followup").value =
-        treatment.next_followup_date || "";
+    document.getElementById("t_payment_status").value = treatment.payment_status || "pending";
+    document.getElementById("t_followup").value = treatment.next_followup_date || "";
 
     document.getElementById("treatmentModal").style.display = "flex";
-
     initPickers();
 }
 
@@ -1747,21 +1766,15 @@ function saveTreatment() {
         if (data.success) {
             closeTreatmentModal();
 
-            // Refresh appointment lists in case a follow-up was created
+            // Refresh dashboard stats (handles its own existence check)
             if (document.getElementById('todayAppointmentsTable')) {
                 loadDashboardStats();
-                loadTodayAppointments();
             }
 
-            // Refresh appointments data if on appointments page
-            if (document.getElementById('appointmentsTableBody')) {
-                loadAppointments();
-            }
-
-            // Refresh treatments data if on treatments page
-            if (document.getElementById('treatmentsTableBody')) {
-                loadTreatments();
-            }
+            // Refresh other data sets only if their tables are currently on screen
+            loadAppointments();
+            loadTreatments();
+            
             showToast(editingTreatmentId ? "Treatment updated successfully" : "Treatment added successfully");
         } else {
             showToast(data.message || data.error || (res.ok ? "Operation failed" : "Server Error (" + res.status + ")"), "error");

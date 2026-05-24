@@ -13,7 +13,8 @@ if (!isset($_SESSION['clinic_id'])) {
 
 try {
 
-    $id = $_POST['id'];
+    $id = $_POST['id'] ?? null;
+    if (!$id) throw new Exception("Treatment ID is missing.");
 
     $stmt = $pdo->prepare("
         UPDATE treatments
@@ -31,14 +32,14 @@ try {
     ");
 
     $stmt->execute([
-        $_POST['title'],
-        $_POST['diagnosis'],
-        $_POST['procedure_notes'],
-        $_POST['prescribed_medicines'],
-        $_POST['amount'],
+        $_POST['title'] ?? '',
+        $_POST['diagnosis'] ?? '',
+        $_POST['procedure_notes'] ?? '',
+        $_POST['prescribed_medicines'] ?? '',
+        $_POST['amount'] ?? 0,
         $_POST['amount_paid'] ?? 0,
-        $_POST['payment_status'],
-        $_POST['next_followup_date'],
+        $_POST['payment_status'] ?? 'pending',
+        !empty($_POST['next_followup_date']) ? $_POST['next_followup_date'] : null,
         $id,
         $_SESSION['clinic_id']
     ]);
@@ -48,8 +49,8 @@ try {
     ]);
 
 } catch (Exception $e) {
-
     echo json_encode([
-        'success' => false
+        'success' => false,
+        'error' => $e->getMessage()
     ]);
 }
