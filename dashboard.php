@@ -179,8 +179,8 @@
     .small-btn.primary {
         color: #ffffff !important;
     }
-    .actions-dropdown:hover { z-index: 100; }
-    .actions-dropdown:hover .actions-content { display: block; }
+    .actions-dropdown.active { z-index: 100; }
+    .actions-dropdown.active .actions-content { display: block; }
     
     /* Fix for clipping and scrolling issues */
     #contentArea {
@@ -693,7 +693,7 @@ function loadPatients(page = 1) {
 
                 <td>
                     <div class="actions-dropdown">
-                        <button class="small-btn">Actions <i class="fa-solid fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i></button>
+                        <button class="small-btn" onclick="toggleActionsMenu(event, this)">Actions <i class="fa-solid fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i></button>
                         <div class="actions-content">
                             <button onclick="openAddAppointment(${p.id}, '${escapeHtml(p.full_name).replace(/'/g, "\\'")}')"><i class="fa-regular fa-calendar" style="width: 18px;"></i> Add Appt</button>
                             <button onclick="openAddTreatment(${p.id}, '${escapeHtml(p.full_name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-stethoscope" style="width: 18px;"></i> Add Treatment</button>
@@ -2334,6 +2334,26 @@ function renderGenericPagination(containerId, pager, loadFunc) {
     html += `</div>`;
     container.innerHTML = html;
 }
+
+function toggleActionsMenu(event, btn) {
+    event.stopPropagation();
+    const dropdown = btn.closest('.actions-dropdown');
+    
+    // Close all other menus
+    document.querySelectorAll('.actions-dropdown.active').forEach(openDropdown => {
+        if (openDropdown !== dropdown) {
+            openDropdown.classList.remove('active');
+        }
+    });
+
+    dropdown.classList.toggle('active');
+}
+
+window.addEventListener('click', () => {
+    document.querySelectorAll('.actions-dropdown.active').forEach(dropdown => {
+        dropdown.classList.remove('active');
+    });
+});
 </script>
 <div id="patientModal" class="modal" style="display:none;">
 
