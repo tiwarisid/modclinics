@@ -1,7 +1,12 @@
 <div class="sidebar" id="sidebar">
 
-    <div class="logo">
-        <img src="./img/etu_clinic.png" alt="ETU Clinic Logo">
+    <div class="sidebar-header">
+        <div class="logo">
+            <img src="./img/etu_clinic.png" alt="ETU Clinic Logo">
+        </div>
+        <div class="clinic-info">
+            <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
+        </div>
     </div>
 
     <!-- Dashboard -->
@@ -24,7 +29,7 @@
 
 
     <div class="menu-item" data-section="treatments">
-        <i class="fa-solid fa-stethoscope"></i>
+        <i class="fa-regular fa-clipboard"></i>
         <span>Treatments</span>
     </div>
 
@@ -33,25 +38,26 @@
         <span>WhatsApp</span>
     </div>
 
-
-
     <!-- Settings -->
     <div class="menu-label">Settings</div>
 
     <div class="menu-item" data-section="users">
-        <i class="fa-solid fa-user-gear"></i>
+        <i class="fa-regular fa-id-badge"></i>
         <span>Users</span>
     </div>
 
-    <!-- Logout stays as real link -->
-    <a href="./auth/logout.php" class="menu-item">
-        <i class="fa-solid fa-right-from-bracket"></i>
+    <a href="./auth/logout.php" class="menu-item logout-link">
+        <i class="fa-solid fa-arrow-right-from-bracket"></i>
         <span>Logout</span>
     </a>
 
-    <!-- Toggle -->
-    <div class="toggle-btn" onclick="toggleSidebar()" id="toggleBtn">
-        <i id="toggleIcon" class="fa-solid fa-angle-left"></i>
+    <div class="sidebar-footer">
+        <div class="user-profile">
+            <div class="user-avatar"><?= strtoupper(substr($_SESSION['name'] ?? 'U', 0, 1)) ?></div>
+            <div class="user-details">
+                <div class="user-name"><?= htmlspecialchars($_SESSION['name'] ?? 'User') ?></div>
+            </div>
+        </div>
     </div>
 
 </div>

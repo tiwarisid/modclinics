@@ -2,9 +2,87 @@
 <?php require 'includes/sidebar.php'; ?>
 
 <style>
-    .patients-table td {
-        padding: 8px 12px !important;
+    :root {
+        --primary: #2563eb;
+        --text: #1e293b;
+        --muted: #475569;
+        --bg: #f8fafc;
+        --panel: rgba(255, 255, 255, 0.75);
     }
+
+    body {
+        font-family: "Inter", sans-serif;
+        background: 
+            radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.05), transparent 40%),
+            var(--bg);
+        color: var(--text);
+        margin: 0;
+        overflow: hidden; /* Prevent double scrollbars since .main handles it */
+    }
+
+    /* Grid Pattern Overlay */
+    .main::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: 
+            linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+            linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+        background-size: 80px 80px;
+        z-index: -1;
+        pointer-events: none;
+    }
+
+    /* Dashboard Headers */
+    .dashboard-header h2 {
+        font-weight: 800;
+        letter-spacing: -1px;
+        font-size: 32px;
+        margin-bottom: 4px;
+    }
+
+    /* Metric Cards */
+    .metrics-grid {
+        gap: 24px !important;
+        margin-bottom: 40px !important;
+    }
+
+    .metric-card {
+        background: white !important;
+        border-radius: 20px !important;
+        border: 1px solid rgba(0, 0, 0, 0.04) !important;
+        padding: 24px !important;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02) !important;
+        transition: transform 0.2s ease;
+    }
+
+    .metric-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .metric-label {
+        font-weight: 600 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-size: 11px !important;
+        color: var(--muted) !important;
+    }
+
+    .patients-table td {
+        padding: 14px 16px !important;
+        font-size: 14px;
+    }
+
+    .patients-table th {
+        background: transparent !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1px;
+        font-weight: 700;
+        color: var(--muted);
+    }
+
     /* Actions Dropdown Styles */
     .actions-dropdown {
         position: relative;
@@ -49,58 +127,111 @@
     .patients-table tbody tr:hover {
         background-color: inherit !important;
     }
-    .small-btn, .small-btn.primary {
-        background-color: #fff !important;
-        border: 1px solid #d1d5db !important;
-        color: #374151 !important;
-        font-weight: 500;
+
+    /* Main Panel Container */
+    .panel {
+        background: var(--panel) !important;
+        backdrop-filter: blur(16px);
+        border-radius: 24px !important;
+        border: 1px solid rgba(255, 255, 255, 0.7) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04) !important;
+        padding: 30px !important;
+        overflow: visible !important;
     }
+
+    .small-btn, .small-btn.primary {
+        background-color: var(--primary) !important;
+        border: 1px solid var(--primary) !important;
+        color: var(--text) !important;
+        font-weight: 600;
+        border-radius: 10px !important;
+        padding: 8px 16px !important;
+    }
+
+    .small-btn {
+        background-color: #fff !important;
+        border: 1px solid rgba(0,0,0,0.1) !important;
+        color: var(--text) !important;
+    }
+
     .small-btn:hover, .small-btn.primary:hover {
         text-shadow: 0.5px 0 0 currentColor;
-        background-color: #fff !important;
-        color: #111827 !important;
+    }
+    
+    .small-btn.primary {
+        color: #ffffff !important;
     }
     .actions-dropdown:hover { z-index: 100; }
     .actions-dropdown:hover .actions-content { display: block; }
     
-    .panel { overflow: visible !important; }
-    .table-wrap { overflow: visible !important; }
-    
     /* Fix for clipping and scrolling issues */
     #contentArea {
         overflow: visible !important;
-        min-height: calc(100vh - 60px);
+        min-height: 100vh;
         padding-bottom: 200px !important; /* Space for menus at the bottom of lists */
+    }
+    input, select, textarea {
+        border-radius: 12px !important;
+        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        padding: 10px 14px !important;
+        background: white !important;
+        font-family: inherit;
+    }
+
+    input:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
+        outline: none;
+    }
+
+    .status-badge { border-radius: 8px !important; font-weight: 600 !important; }
+
+    /* Fix Flatpickr dropdown and year input styling issues */
+    .flatpickr-calendar select,
+    .flatpickr-calendar input {
+        padding: 0 5px !important;
+        height: auto !important;
+        border: none !important;
+        border-radius: 4px !important;
+        background: transparent !important;
+        width: auto !important;
+        font-size: inherit !important;
     }
 
     /* Toast Notification */
     .toast {
         position: fixed;
-        bottom: 24px;
-        right: 24px;
-        background: #111827;
-        color: #fff;
-        padding: 12px 20px;
-        border-radius: 8px;
-        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
-        display: none;
+        top: 32px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-20px);
+        background: rgba(255, 255, 255, 0.9);
+        backdrop-filter: blur(12px);
+        color: var(--text);
+        padding: 12px 24px;
+        border-radius: 16px;
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        display: flex;
+        align-items: center;
+        gap: 12px;
         z-index: 9999;
         font-size: 14px;
-        font-weight: 500;
-        animation: slideIn 0.3s ease-out;
+        font-weight: 600;
+        border: 1px solid rgba(255, 255, 255, 0.5);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
-    @keyframes slideIn {
-        from { transform: translateY(100%); opacity: 0; }
-        to { transform: translateY(0); opacity: 1; }
+    .toast.active {
+        opacity: 1;
+        visibility: visible;
+        transform: translateX(-50%) translateY(0);
     }
 </style>
 <div class="main">
-    <div class="topbar">
-        <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name']) ?></div>
-        <div class="profile">Welcome, <?= htmlspecialchars($_SESSION['name']) ?></div>
-    </div>
+    <!-- Background Blobs -->
+    <div class="blob blob-1" style="width: 400px; height: 400px; background: rgba(37, 99, 235, 0.03); top: -100px; left: -100px; filter: blur(100px); position: fixed; z-index: -1;"></div>
 
-    <div class="content" id="contentArea"></div>
+    <div class="content" id="contentArea" style="padding: 40px;"></div>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -111,11 +242,49 @@
     let currentTodayApptPage = 1;
     let currentApptPage = 1;
     let currentTreatmentPage = 1;
+
+/* ================= UTILS ================= */
+
 function escapeHtml(text) {
     const div = document.createElement("div");
     div.innerText = text;
     return div.innerHTML;
 }
+
+function customConfirm(message, callback) {
+    const modal = document.getElementById("confirmModal");
+    const msgEl = document.getElementById("confirmMessage");
+    const okBtn = document.getElementById("confirmOkBtn");
+    const cancelBtn = document.getElementById("confirmCancelBtn");
+
+    msgEl.textContent = message;
+    modal.style.display = "flex";
+
+    const handleConfirm = () => {
+        modal.style.display = "none";
+        cleanup();
+        callback();
+    };
+
+    const handleCancel = () => {
+        modal.style.display = "none";
+        cleanup();
+    };
+
+    const cleanup = () => {
+        okBtn.removeEventListener("click", handleConfirm);
+        cancelBtn.removeEventListener("click", handleCancel);
+    };
+
+    okBtn.addEventListener("click", handleConfirm);
+    cancelBtn.addEventListener("click", handleCancel);
+}
+
+function initPickers() {
+    flatpickr(".datepicker", { dateFormat: "Y-m-d", altInput: true, altFormat: "F j, Y" });
+    flatpickr(".timepicker", { enableTime: true, noCalendar: true, dateFormat: "H:i", altInput: true, altFormat: "h:i K" });
+}
+
 function renderSection(section) {
     if (section === "dashboard") {
         renderDashboard();
@@ -176,7 +345,7 @@ function renderDashboard() {
                         type="date" 
                         id="dashFilterDate" 
                         value="${today}"
-                        onchange="loadDashboardStats()"
+                        class="datepicker-simple"
                         style="margin-left: 4px; padding: 4px; border: 1px solid #ddd; border-radius: 4px;"
                     >
                 </label>
@@ -236,12 +405,12 @@ function renderDashboard() {
 
             <div class="metric-card">
                 <div class="metric-label">Pending Amount</div>
-                <div class="metric-value currency" id="pendingAmount">--</div>
+                <div class="metric-value" id="pendingAmount">--</div>
             </div>
 
             <div class="metric-card">
                 <div class="metric-label">Collections</div>
-                <div class="metric-value currency" id="collectionsAmount">--</div>
+                <div class="metric-value" id="collectionsAmount">--</div>
             </div>
         </div>
 
@@ -271,6 +440,13 @@ function renderDashboard() {
 
     initializeYearDropdown(currentYear, currentMonthNum);
     document.getElementById('dashFilterMonthName').value = currentMonthNum;
+    
+    // Init simple datepicker for dashboard filter
+    flatpickr("#dashFilterDate", {
+        defaultDate: today,
+        onChange: function() { loadDashboardStats(); }
+    });
+
     loadDashboardStats();
 }
 
@@ -704,23 +880,23 @@ function savePatient() {
     });
 }
 function deletePatient(id) {
-    if (!confirm("Delete this patient?")) return;
+    customConfirm("Are you sure you want to delete this patient? This action cannot be undone.", () => {
+        const formData = new FormData();
+        formData.append("id", id);
 
-    const formData = new FormData();
-    formData.append("id", id);
-
-    fetch("api/delete_patient.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(res => {
-        if (res.success) {
-            loadPatients();
-            showToast("Patient deleted successfully");
-        } else {
-            showToast("Delete failed", "error");
-        }
+        fetch("api/delete_patient.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                loadPatients();
+                showToast("Patient deleted successfully");
+            } else {
+                showToast("Delete failed", "error");
+            }
+        });
     });
 }
 
@@ -930,6 +1106,8 @@ function openAddAppointment(patientId = null, patientName = '') {
     document.getElementById("a_date").min = today;
 
     document.getElementById("appointmentModal").style.display = "flex";
+    
+    initPickers();
 }
 
 /* ================= EDIT ================= */
@@ -1120,33 +1298,24 @@ function saveAppointment() {
 /* ================= DELETE ================= */
 
 function deleteAppointment(id) {
+    customConfirm("Do you want to delete this appointment?", () => {
+        const formData = new FormData();
+        formData.append("id", id);
 
-    if (!confirm("Delete this appointment?")) return;
-
-    const formData = new FormData();
-
-    formData.append("id", id);
-
-    fetch("api/delete_appointment.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(res => {
-
-        if (res.success) {
-
-            loadAppointments();
-            showToast("Appointment deleted successfully");
-
-        } else {
-
-            showToast("Delete failed", "error");
-
-        }
-
+        fetch("api/delete_appointment.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                loadAppointments();
+                showToast("Appointment deleted successfully");
+            } else {
+                showToast("Delete failed", "error");
+            }
+        });
     });
-
 }
 
 /* ================= LOAD PATIENT OPTIONS ================= */
@@ -1418,6 +1587,8 @@ function openAddTreatment(patientId = null, patientName = '') {
     document.getElementById("t_followup").value = "";
 
     document.getElementById("treatmentModal").style.display = "flex";
+    
+    initPickers();
 }
 
 function editTreatment(treatment) {
@@ -1465,6 +1636,8 @@ function editTreatment(treatment) {
         treatment.next_followup_date || "";
 
     document.getElementById("treatmentModal").style.display = "flex";
+
+    initPickers();
 }
 
 function closeTreatmentModal() {
@@ -1573,31 +1746,23 @@ function saveTreatment() {
 }
 
 function deleteTreatment(id) {
+    customConfirm("Delete this treatment record?", () => {
+        const formData = new FormData();
+        formData.append("id", id);
 
-    if (!confirm("Delete this treatment?")) {
-        return;
-    }
-
-    const formData = new FormData();
-
-    formData.append("id", id);
-
-    fetch("api/delete_treatment.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(res => {
-
-        if (res.success) {
-
-            loadTreatments();
-
-        } else {
-
-            alert("Delete failed");
-        }
-
+        fetch("api/delete_treatment.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                loadTreatments();
+                showToast("Treatment deleted");
+            } else {
+                showToast("Delete failed", "error");
+            }
+        });
     });
 }
 
@@ -1783,24 +1948,23 @@ function saveUser() {
 }
 
 function deleteUser(id) {
-    if (!confirm("Are you sure you want to delete this user?")) {
-        return;
-    }
+    customConfirm("Delete this user account?", () => {
+        const formData = new FormData();
+        formData.append("id", id);
 
-    const formData = new FormData();
-    formData.append("id", id);
-
-    fetch("api/delete_user.php", {
-        method: "POST",
-        body: formData
-    })
-    .then(res => res.json())
-    .then(res => {
-        if (res.success) {
-            loadUsers();
-        } else {
-            alert(res.message || "Delete failed");
-        }
+        fetch("api/delete_user.php", {
+            method: "POST",
+            body: formData
+        })
+        .then(res => res.json())
+        .then(res => {
+            if (res.success) {
+                loadUsers();
+                showToast("User deleted");
+            } else {
+                showToast(res.message || "Delete failed", "error");
+            }
+        });
     });
 }
 
@@ -2069,12 +2233,18 @@ function showToast(message, type = 'success') {
     const toast = document.getElementById('toast');
     if (!toast) return;
     
-    toast.textContent = message;
-    toast.style.display = 'block';
-    toast.style.backgroundColor = type === 'error' ? '#dc2626' : '#111827';
+    // Choose icon based on type
+    const icon = type === 'error' 
+        ? '<i class="fa-solid fa-circle-exclamation" style="color: #ef4444;"></i>' 
+        : '<i class="fa-solid fa-circle-check" style="color: #22c55e;"></i>';
+
+    toast.innerHTML = `${icon} <span>${message}</span>`;
+    toast.style.borderLeft = type === 'error' ? '4px solid #ef4444' : '4px solid #22c55e';
+
+    toast.classList.add('active');
 
     setTimeout(() => {
-        toast.style.display = 'none';
+        toast.classList.remove('active');
     }, 3000);
 }
 
@@ -2149,13 +2319,13 @@ function renderGenericPagination(containerId, pager, loadFunc) {
 </script>
 <div id="patientModal" class="modal" style="display:none;">
 
-  <div class="modal-content">
+  <div class="modal-content" style="border-radius: 24px; border: 1px solid rgba(255, 255, 255, 0.8); background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(16px); box-shadow: 0 30px 60px rgba(0,0,0,0.12);">
 
-    <h3 id="patientModalTitle">Add Patient</h3>
+    <h3 id="patientModalTitle" style="font-weight: 800; letter-spacing: -0.5px; margin-bottom: 20px;">Add Patient</h3>
 
     <div class="form-group">
       <label for="p_name">Full Name</label>
-      <input type="text" id="p_name" required>
+      <input type="text" id="p_name" placeholder="e.g. Rahul Sharma" required>
     </div>
 
     <div class="form-group">
@@ -2181,6 +2351,23 @@ function renderGenericPagination(containerId, pager, loadFunc) {
   </div>
 
 </div>
+
+<div id="confirmModal" class="modal" style="display:none;">
+  <div class="modal-content" style="width: 360px; border-radius: 24px; padding: 32px; text-align: center;">
+    <div style="width: 50px; height: 50px; background: #fee2e2; color: #dc2626; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; font-size: 24px;">
+      <i class="fa-solid fa-triangle-exclamation"></i>
+    </div>
+    <h3 style="font-weight: 800; letter-spacing: -0.5px; margin-bottom: 12px; font-size: 20px;">Are you sure?</h3>
+    <p id="confirmMessage" style="color: var(--muted); font-size: 14px; margin-bottom: 30px; line-height: 1.5;"></p>
+    <div class="modal-actions" style="justify-content: center; gap: 12px;">
+      <button class="small-btn" id="confirmCancelBtn" style="flex: 1; padding: 12px;">Cancel</button>
+      <button class="small-btn primary" id="confirmOkBtn" style="flex: 1; background: #dc2626 !important; border-color: #dc2626 !important; padding: 12px; color: #ffffff !important;">
+        Delete
+      </button>
+    </div>
+  </div>
+</div>
+
 <div id="treatmentModal" class="modal" style="display:none;">
 
   <div class="modal-content modal-lg">
@@ -2214,6 +2401,7 @@ function renderGenericPagination(containerId, pager, loadFunc) {
         <input
           type="date"
           id="t_followup"
+          class="datepicker"
         >
       </div>
 
@@ -2329,6 +2517,7 @@ function renderGenericPagination(containerId, pager, loadFunc) {
         <input
           type="date"
           id="a_date"
+          class="datepicker"
         >
       </div>
 
@@ -2338,6 +2527,7 @@ function renderGenericPagination(containerId, pager, loadFunc) {
         <input
           type="time"
           id="a_time"
+          class="timepicker"
         >
       </div>
 

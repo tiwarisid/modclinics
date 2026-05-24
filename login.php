@@ -4,59 +4,132 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Etu Clinic Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
 <style>
+    :root {
+      --primary: #2563eb;
+      --text: #020617;
+      --muted: #475569;
+      --bg: #ffffff;
+    }
+
 * {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
-    height: 100vh;
+    font-family: "Inter", sans-serif;
+    min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: radial-gradient(circle at top, rgba(37, 99, 235, 0.14), transparent 35%),
-                linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+    background:
+        radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.05), transparent 40%),
+        radial-gradient(circle at 100% 100%, rgba(59, 130, 246, 0.03), transparent 30%),
+        var(--bg);
+    color: var(--text);
+    overflow: hidden;
 }
 
-/* Container */
-.container {
-    width: 100%;
-    max-width: 420px;
-    padding: 20px;
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image: 
+        linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+    background-size: 100px 100px;
+    z-index: -1;
+}
+
+/* FLOATING BLOBS */
+.blob {
+    position: fixed;
+    border-radius: 999px;
+    filter: blur(70px);
+    z-index: -1;
+    opacity: 0.25;
+    animation: floatBlob 10s ease-in-out infinite;
+}
+.blob-1 {
+    width: 300px;
+    height: 300px;
+    background: #60a5fa;
+    top: -100px;
+    left: -100px;
+}
+.blob-2 {
+    width: 250px;
+    height: 250px;
+    background: #93c5fd;
+    right: -50px;
+    bottom: -50px;
+    animation-delay: 2s;
+}
+@keyframes floatBlob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-30px); }
 }
 
 /* Logo */
 .logo {
     position: absolute;
-    top: 30px;
-    left: 40px;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
 }
 
 .logo img {
-    height: 52px;
-    width: auto;
-    display: block;
+    height: 32px;
+    width: 32px;
+    object-fit: contain;
+}
+
+/* Container */
+.container {
+    width: 100%;
+    max-width: 440px;
+    padding: 20px;
+    position: relative;
+    z-index: 1;
 }
 
 /* Card */
 .card {
-    background: rgba(255, 255, 255, 0.98);
-    padding: 32px;
-    border-radius: 16px;
-    box-shadow: 0 20px 50px rgba(37, 99, 235, 0.12), 0 8px 24px rgba(15, 23, 42, 0.08);
-    border: 1px solid rgba(37, 99, 235, 0.08);
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    padding: 40px;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.7);
 }
 
 /* Title */
 .title {
-    text-align: center;
-    font-size: 22px;
-    font-weight: 600;
-    margin-bottom: 20px;
+    text-align: left;
+    font-size: 24px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: -0.5px;
+}
+
+.subtitle {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 30px;
 }
 
 /* Inputs */
@@ -65,44 +138,47 @@ body {
 }
 
 label {
-    font-size: 13px;
-    color: #374151;
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 8px;
     display: block;
-    margin-bottom: 5px;
+    color: var(--text);
 }
 
 input {
     width: 100%;
-    padding: 11px;
-    border-radius: 10px;
-    border: 1px solid #d1d5db;
-    font-size: 14px;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: 15px;
+    transition: 0.2s ease;
+    background: white;
 }
 
 input:focus {
     outline: none;
-    border-color: #2563EB;
-    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
 }
 
 /* Button */
 .login-btn {
     width: 100%;
-    padding: 12px;
-    background: #2563EB;
+    padding: 14px;
+    background: var(--primary);
     color: white;
     border: none;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: 12px;
+    margin-top: 20px;
     cursor: pointer;
-    margin-top: 10px;
-    transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.18);
+    font-weight: 600;
+    font-size: 15px;
+    transition: 0.2s ease;
 }
 
 .login-btn:hover {
-    background: #1D4ED8;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
 }
 
 /* Footer links */
@@ -114,7 +190,8 @@ input:focus {
 }
 
 .footer a {
-    color: #374151;
+    color: var(--primary);
+    font-weight: 600;
     text-decoration: none;
 }
 
@@ -124,12 +201,7 @@ input:focus {
 
 /* Mobile */
 @media (max-width: 480px) {
-    .card {
-        padding: 24px;
-    }
-
     .logo {
-        left: 20px;
         top: 20px;
     }
 }
@@ -138,13 +210,18 @@ input:focus {
 
 <body>
 
+<div class="blob blob-1"></div>
+<div class="blob blob-2"></div>
+
 <a href="index.html" class="logo">
     <img src="img/etu_clinic.png" alt="ETU Clinic Logo">
+    ETU Clinics
 </a>
 
 <div class="container">
     <div class="card">
         <div class="title">Welcome back</div>
+        <div class="subtitle">Enter your credentials to access your clinic.</div>
         <?php if (isset($_GET['error'])): ?>
             <div style="color:red; text-align:center; margin-bottom:10px;">
                 Invalid email or password

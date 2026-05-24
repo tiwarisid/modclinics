@@ -20,10 +20,10 @@
 
     :root {
       --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --text: #0f172a;
-      --muted: #64748b;
-      --bg: #f8fbff;
+      --primary-dark: #1e40af;
+      --text: #020617;
+      --muted: #475569;
+      --bg: #ffffff;
       --card: rgba(255, 255, 255, 0.75);
       --border: rgba(255, 255, 255, 0.5);
     }
@@ -35,11 +35,11 @@
     body {
       font-family: "Inter", sans-serif;
       background:
-        radial-gradient(circle at top left,
-          rgba(37, 99, 235, 0.12),
-          transparent 28%),
-        radial-gradient(circle at right,
-          rgba(59, 130, 246, 0.08),
+        radial-gradient(circle at 0% 0%,
+          rgba(37, 99, 235, 0.05),
+          transparent 40%),
+        radial-gradient(circle at 100% 50%,
+          rgba(59, 130, 246, 0.03),
           transparent 30%),
         var(--bg);
       color: var(--text);
@@ -50,11 +50,11 @@
       content: "";
       position: fixed;
       inset: 0;
-      background-image:
-        linear-gradient(rgba(255, 255, 255, 0.35) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(255, 255, 255, 0.35) 1px, transparent 1px);
-      background-size: 60px 60px;
-      z-index: -2;
+      background-image: 
+        linear-gradient(rgba(15, 23, 42, 0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(15, 23, 42, 0.02) 1px, transparent 1px);
+      background-size: 100px 100px;
+      z-index: -1;
     }
 
     a {
@@ -65,7 +65,7 @@ img {
   display: block;
 }
     .container {
-      width: min(1180px, calc(100% - 40px));
+      width: min(1280px, calc(100% - 60px));
       margin: auto;
     }
 
@@ -112,17 +112,20 @@ img {
     /* HEADER */
 
     header {
- position: relative;
-  margin-top: 0;
-  padding-top: 10px;
-  margin-bottom: 0;
-}
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      margin-bottom: 40px;
+    }
 
    .nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 18px 0;
+  padding: 16px 0;
   border-radius: 0;
   background: transparent;
   border: none;
@@ -133,15 +136,16 @@ img {
     .logo {
   color: #0f172a;
   letter-spacing: -0.5px;
-}
-.logo {
-  color: #0f172a;
-  letter-spacing: -0.5px;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
 }
 
     .logo img {
-      width: 46px;
-      height: 46px;
+      width: 32px;
+      height: 32px;
       object-fit: contain;
     }
 
@@ -152,17 +156,16 @@ img {
     .btn {
       border: none;
       cursor: pointer;
-      border-radius: 14px;
-      padding: 14px 22px;
-      font-weight: 700;
+      border-radius: 12px;
+      padding: 12px 24px;
+      font-weight: 600;
       font-size: 14px;
       transition: 0.25s ease;
     }
 
     .btn-primary {
-      background: linear-gradient(135deg, var(--primary), #3b82f6);
+      background: var(--text);
       color: white;
-      box-shadow: 0 15px 30px rgba(37, 99, 235, 0.3);
     }
 
     .btn-primary:hover {
@@ -172,11 +175,11 @@ img {
     .btn-secondary {
       background: white;
       color: var(--text);
-      border: 1px solid #dbeafe;
+      border: 1px solid rgba(0, 0, 0, 0.1);
     }
 
     .btn-secondary:hover {
-      background: #eff6ff;
+      background: #f8fafc;
     }
 
     /* HERO */
@@ -186,7 +189,7 @@ img {
   display: grid;
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
-  gap: 70px;
+  gap: 80px;
   padding-top: 30px;
 }
 
@@ -196,17 +199,17 @@ img {
       gap: 10px;
       padding: 10px 16px;
       border-radius: 999px;
-      background: rgba(37, 99, 235, 0.08);
-      color: var(--primary);
-      font-size: 14px;
-      font-weight: 700;
+      background: #f1f5f9;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 600;
       margin-bottom: 28px;
       animation: fadeUp 0.8s ease;
     }
 
     .hero h1 {
-      font-size: 68px;
-      line-height: 1.02;
+      font-size: 72px;
+      line-height: 1.05;
       letter-spacing: -2px;
       margin-bottom: 24px;
       animation: fadeUp 1s ease;
@@ -220,7 +223,8 @@ img {
 
     .hero p {
       color: var(--muted);
-      font-size: 18px;
+      font-size: 20px;
+      line-height: 1.6;
       max-width: 620px;
       margin-bottom: 34px;
       animation: fadeUp 1.1s ease;
@@ -249,10 +253,9 @@ img {
 
     .dashboard-card {
       width: 100%;
-      border-radius: 28px;
+      border-radius: 24px;
       box-shadow:
-        0 30px 70px rgba(15, 23, 42, 0.12),
-        0 10px 30px rgba(37, 99, 235, 0.1);
+        0 20px 50px rgba(0, 0, 0, 0.1);
       border: 1px solid rgba(255, 255, 255, 0.7);
     }
 
@@ -336,22 +339,22 @@ img {
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 24px;
-      margin: 90px 0;
+      gap: 40px;
+      margin: 120px 0;
     }
 
     .stat-card {
-      background: var(--card);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      background: transparent;
       padding: 32px;
-      border-radius: 24px;
-      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.05);
-      transition: 0.3s ease;
+      border-left: 1px solid rgba(0,0,0,0.06);
+    }
+
+    .stat-card:first-child {
+      border-left: none;
     }
 
     .stat-card:hover {
-      transform: translateY(-8px);
+      transform: none;
     }
 
     .stat-card h2 {
@@ -368,7 +371,7 @@ img {
 
     .section-title {
       text-align: center;
-      margin-bottom: 60px;
+      margin-bottom: 80px;
     }
 
     .section-title h2 {
@@ -397,26 +400,15 @@ img {
       position: relative;
       overflow: hidden;
       padding: 34px;
-      border-radius: 28px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(18px);
+      border-radius: 20px;
+      background: #f8fafc;
+      border: 1px solid rgba(0,0,0,0.03);
       transition: 0.35s ease;
     }
 
-    .feature-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(135deg,
-          rgba(37, 99, 235, 0.08),
-          transparent);
-      opacity: 0;
-      transition: 0.3s ease;
-    }
-
-    .feature-card:hover::before {
-      opacity: 1;
+    .feature-card:hover {
+      background: #ffffff;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
     }
 
     .feature-card:hover {
@@ -425,14 +417,15 @@ img {
     }
 
     .icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
       display: grid;
       place-items: center;
       margin-bottom: 24px;
-      font-size: 24px;
-      background: rgba(37, 99, 235, 0.1);
+      font-size: 20px;
+      background: white;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.05);
     }
 
     .feature-card h3 {
@@ -450,11 +443,11 @@ img {
     .whatsapp-section {
       position: relative;
       overflow: hidden;
-      padding: 70px;
-      border-radius: 34px;
-      background: linear-gradient(135deg, #0f172a, #1e293b);
+      padding: 80px;
+      border-radius: 24px;
+      background: #020617;
       color: white;
-      margin-bottom: 100px;
+      margin-bottom: 120px;
     }
 
     .whatsapp-section::before {
@@ -518,7 +511,7 @@ img {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 24px;
-      margin-bottom: 100px;
+      margin-bottom: 120px;
     }
 
     .review-card {
@@ -594,9 +587,14 @@ img {
       opacity: 0.92;
     }
 
+    .cta-section .hero-buttons {
+      position: relative;
+      z-index: 1;
+    }
+
     .cta-white {
       background: white;
-      color: var(--primary);
+      color: var(--text);
     }
 
     /* FOOTER */
@@ -604,7 +602,9 @@ img {
     footer {
       text-align: center;
       color: #64748b;
-      padding-bottom: 50px;
+      padding-bottom: 80px;
+      border-top: 1px solid rgba(0,0,0,0.05);
+      padding-top: 50px;
     }
 
     /* SCROLL ANIMATION */
@@ -769,6 +769,8 @@ img {
 
     <section class="hero">
       <div>
+        <div class="hero-badge">✨ Trusted by 500+ clinics in India</div>
+
         <h1>
           Modern clinic management
           <span>for Indian Clinics</span>
@@ -996,6 +998,15 @@ img {
 
     <!-- CTA -->
 
+    <section class="cta-section reveal">
+      <h2>Ready to modernize your clinic?</h2>
+      <p>Join hundreds of doctors who have simplified their practice with Etu Clinics. Start your 7-day free trial today.</p>
+      <div class="hero-buttons" style="justify-content: center;">
+        <a href="register.php">
+          <button class="btn btn-primary cta-white">Start Free Trial</button>
+        </a>
+      </div>
+    </section>
     
 
     <footer>

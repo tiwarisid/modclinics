@@ -23,6 +23,10 @@ if (!isset($_SESSION['user_id'])) {
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 
+<!-- Flatpickr -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+
 <style>
 * {
     margin: 0;
@@ -43,22 +47,63 @@ body {
     width: 250px;
     background: #ffffff;
     border-right: 1px solid #f1f5f9;
-    padding: 20px 16px;
+    padding: 24px 16px;
+    display: flex;
+    flex-direction: column;
     transition: width 0.3s;
     position: relative;
+    z-index: 10;
 }
 
 .sidebar.collapsed {
     width: 80px;
 }
 
-/* Logo */
-.logo {
-    margin-bottom: 30px;
+.sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 32px;
 }
 
+.sidebar-footer {
+    margin-top: auto;
+    padding-top: 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin-bottom: 8px;
+    background: #f8fafc;
+    border-radius: 12px;
+}
+
+.user-avatar {
+    width: 32px;
+    height: 32px;
+    background: var(--primary, #2563eb);
+    color: white;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+}
+
+.user-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: #111827;
+}
+
+/* Logo */
 .logo img {
-    height: 52px;
+    height: 32px;
 }
 
 /* Menu Labels */
@@ -89,6 +134,7 @@ body {
     width: 20px;
     text-align: center;
     font-size: 16px;
+    color: #94a3b8; /* Muted slate for a lighter feel */
 }
 
 .menu-item:hover {
@@ -97,19 +143,26 @@ body {
 }
 
 .menu-item.active {
-    background: #f1f5f9;
-    color: #111827;
+    background: rgba(37, 99, 235, 0.08);
+    color: #2563eb;
     font-weight: 500;
 }
 
 /* Collapse */
-.sidebar.collapsed .menu-label,
-.sidebar.collapsed span {
+.sidebar.collapsed .menu-item span,
+.sidebar.collapsed .clinic-info,
+.sidebar.collapsed .user-details,
+.sidebar.collapsed .menu-label {
     display: none;
 }
 
 .sidebar.collapsed .menu-item {
     justify-content: center;
+}
+
+.sidebar.collapsed .user-profile {
+    justify-content: center;
+    padding: 12px 0;
 }
 
 /* Toggle Button */
@@ -135,44 +188,24 @@ body {
     box-shadow: 0 2px 4px rgba(0,0,0,0.05);
 }
 
-/* Main */
+/* Main Container */
 .main {
     flex: 1;
     display: flex;
     flex-direction: column;
-}
-
-/* Topbar */
-.topbar {
-    height: 60px;
-    background: white;
-    border-bottom: 1px solid #f1f5f9;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 20px;
-}
-
-.profile {
-    font-size: 14px;
-}
-
-/* Clinic Name Styling */
-.clinic-name {
-    font-size: 15px;
-    font-weight: 600;
-    color: #000000;
-    letter-spacing: -0.03em;
+    height: 100vh;
+    overflow-y: auto;
     position: relative;
+    z-index: 0;
 }
 
-
-
-/* Content */
-.content {
-    padding: 20px;
-    overflow: auto;
+.clinic-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.5px;
 }
+
 /* ===== Layout spacing ===== */
 .content {
     padding: 24px;
@@ -284,10 +317,6 @@ body {
     letter-spacing: -0.04em;
 }
 
-.metric-value.currency {
-    color: #059669;
-}
-
 /* ===== Dashboard Sections ===== */
 .dashboard-sections {
     display: grid;
@@ -382,14 +411,14 @@ body {
 }
 
 .small-btn.primary {
-    background: #000000;
-    border-color: #000000;
+    background: #2563eb;
+    border-color: #2563eb;
     color: #ffffff;
     font-weight: 600;
 }
 
 .small-btn.primary:hover {
-    background: #1a1a1a;
+    background: #1d4ed8;
     color: #ffffff;
 }
 
