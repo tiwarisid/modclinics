@@ -260,6 +260,8 @@
     let currentTodayApptPage = 1;
     let currentApptPage = 1;
     let currentTreatmentPage = 1;
+    const appointmentsPerPage = 10;
+    const treatmentsPerPage = 10;
 
 /* ================= UTILS ================= */
 
@@ -533,8 +535,9 @@ function loadTodayAppointments(page = 1) {
     const pagination = document.getElementById('todayApptPagination');
     const filterType = document.querySelector('input[name="dashFilter"]:checked')?.value || 'today';
     const emptyText = filterType === 'today' ? 'No appointments today' : 'No appointments found';
+    const limit = appointmentsPerPage;
     
-    const query = getDashboardFilterQuery() + `&page=${page}&limit=10`;
+    const query = getDashboardFilterQuery() + `&page=${page}&limit=${limit}`;
     fetch('api/today_appointments.php?' + query)
         .then(res => res.json())
         .then(response => {
@@ -634,7 +637,7 @@ function loadPatients(page = 1) {
 
     tbody.innerHTML = `
         <tr>
-            <td colspan="4" class="empty-state">
+            <td colspan="7" class="empty-state">
                 Loading...
             </td>
         </tr>
@@ -994,9 +997,10 @@ function renderAppointments() {
 
 function loadAppointments(page = 1) {
     currentApptPage = page;
+    const limit = appointmentsPerPage;
 
     const tbody = document.getElementById("appointmentsTableBody");
-    const pagination = document.getElementById("appointmentsPagination");
+    const paginationContainer = document.getElementById("appointmentsPagination");
 
     const search =
         document.getElementById("appointmentSearch")?.value || "";
@@ -1010,12 +1014,12 @@ function loadAppointments(page = 1) {
     `;
 
     fetch(
-        `api/appointments.php?search=${encodeURIComponent(search)}&page=${page}&limit=10`
+        `api/appointments.php?search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`
     )
     .then(res => res.json())
     .then(response => {
         const appointments = response.data || (Array.isArray(response) ? response : []);
-        const pager = response.pagination || null;
+        const pager = response.pagination || {};
 
         if (!appointments.length) {
 
@@ -1026,7 +1030,7 @@ function loadAppointments(page = 1) {
                     </td>
                 </tr>
             `;
-            if (pagination) pagination.innerHTML = "";
+            if (paginationContainer) paginationContainer.innerHTML = "";
 
             return;
         }
@@ -1047,8 +1051,8 @@ function loadAppointments(page = 1) {
                 </td>
 
                 <td>
-                    <span class="status-badge status-${a.status.replace(/_/g, '-')}">
-                        ${escapeHtml(a.status)}
+                    <span class="status-badge status-${(a.status || 'scheduled').replace(/_/g, '-')}">
+                        ${escapeHtml(a.status || 'scheduled')}
                     </span>
                 </td>
 
@@ -1056,7 +1060,7 @@ function loadAppointments(page = 1) {
 
                     <button
                         class="small-btn"
-                        onclick='event.stopPropagation(); editAppointment(${JSON.stringify(a)})'
+                        onclick="event.stopPropagation(); editAppointment(${a.id})"
                     >
                         Edit
                     </button>
@@ -1073,6 +1077,12 @@ function loadAppointments(page = 1) {
             </tr>
 
         `).join("");
+
+        /*
+        |--------------------------------------------------------------------------
+        | Render pagination
+        |--------------------------------------------------------------------------
+        */
 
         renderGenericPagination('appointmentsPagination', pager, loadAppointments);
     });
@@ -1455,6 +1465,7 @@ function renderTreatments() {
 
 function loadTreatments(page = 1) {
     currentTreatmentPage = page;
+    const limit = treatmentsPerPage;
 
     const tbody = document.getElementById("treatmentsTableBody");
     const pagination = document.getElementById("treatmentsPagination");
@@ -1464,25 +1475,25 @@ function loadTreatments(page = 1) {
 
     tbody.innerHTML = `
         <tr>
-            <td colspan="6" class="empty-state">
+            <td colspan="7" class="empty-state">
                 Loading...
             </td>
         </tr>
     `;
 
     fetch(
-        `api/treatments.php?search=${encodeURIComponent(search)}&page=${page}&limit=10`
+        `api/treatments.php?search=${encodeURIComponent(search)}&page=${page}&limit=${limit}`
     )
     .then(res => res.json())
     .then(response => {
         const treatments = response.data || (Array.isArray(response) ? response : []);
-        const pager = response.pagination || null;
+        const pager = response.pagination || {};
 
         if (!treatments.length) {
 
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="6" class="empty-state">
+                    <td colspan="7" class="empty-state">
                         No treatments found
                     </td>
                 </tr>
@@ -1525,7 +1536,7 @@ function loadTreatments(page = 1) {
 
                     <button
                         class="small-btn"
-                        onclick='event.stopPropagation(); editTreatment(${JSON.stringify(t)})'
+                        onclick="event.stopPropagation(); editTreatment(${t.id})"
                     >
                         Edit
                     </button>
