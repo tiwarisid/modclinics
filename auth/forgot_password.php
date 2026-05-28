@@ -40,17 +40,17 @@ try {
 
         $protocol = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off' ? 'https' : 'http';
         $resetLink = sprintf(
-            '%s://%s/etuclinic_password.php?token=%s',
+            '%s://%s/modclinic_password.php?token=%s',
             $protocol,
             $_SERVER['HTTP_HOST'],
             urlencode($token)
         );
 
-        $subject = 'Password Reset - ETU Clinic';
-        $message = "Hello,\n\nYou requested a password reset for your ETU Clinic account.\n\nClick the following link to reset your password:\n\n{$resetLink}\n\nThis link will expire in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nETU Clinic Team";
+        $subject = 'Password Reset - Mod Clinic';
+        $message = "Hello,\n\nYou requested a password reset for your Mod Clinic account.\n\nClick the following link to reset your password:\n\n{$resetLink}\n\nThis link will expire in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nMod Clinic Team";
 
-        $headers = "From: noreply@etuclinic.com\r\n";
-        $headers .= "Reply-To: noreply@etuclinic.com\r\n";
+        $headers = "From: noreply@modclinic.com\r\n";
+        $headers .= "Reply-To: noreply@modclinic.com\r\n";
         $headers .= "Content-Type: text/plain; charset=UTF-8\r\n";
 
         mail($email, $subject, $message, $headers);

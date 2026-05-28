@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Etu Clinic Signup</title>
+<title>Mod Clinic Signup</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -237,8 +237,8 @@ input:focus {
 <div class="blob blob-2"></div>
 
 <a href="index.html" class="logo">
-    <img src="img/etu_logo.png" alt="ETU Clinic Logo">
-    ETU Clinics
+    <img src="img/logo.png" alt="Mod Clinic Logo">
+    Mod Clinic
 </a>
 
 <div class="container">
