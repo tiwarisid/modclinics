@@ -24,8 +24,9 @@
       --text: #020617;
       --muted: #475569;
       --bg: #ffffff;
-      --card: rgba(255, 255, 255, 0.75);
-      --border: rgba(255, 255, 255, 0.5);
+      --card-bg: rgba(255, 255, 255, 0.8); /* Slightly more opaque for cards */
+      --card-border: 1px solid rgba(0, 0, 0, 0.06); /* Subtle border */
+      --subtle-shadow: 0 4px 12px rgba(0, 0, 0, 0.04), 0 16px 32px rgba(0, 0, 0, 0.02); /* Soft, layered shadow */
     }
 
     html {
@@ -115,7 +116,7 @@ img {
       background: transparent;
       backdrop-filter: none;
       border-bottom: none;
-      margin-bottom: 40px;
+      margin-bottom: 0; /* Removed margin-bottom to align with Dribbble design */
     }
 
    .nav {
@@ -154,8 +155,8 @@ img {
     .btn {
       border: none;
       cursor: pointer;
-      border-radius: 12px;
-      padding: 12px 24px;
+      border-radius: 999px; /* Pill shape for Dribbble feel */
+      padding: 14px 28px; /* Slightly more vertical padding */
       font-weight: 600;
       font-size: 14px;
       transition: 0.25s ease;
@@ -188,7 +189,7 @@ img {
   grid-template-columns: 1.1fr 1fr;
   align-items: center;
   gap: 80px;
-  padding-top: 30px;
+  padding-top: 80px; /* Increased padding for more vertical space, aligning with Dribbble */
 }
 
     .hero-badge {
@@ -252,31 +253,30 @@ img {
     .dashboard-card {
       width: 100%;
       border-radius: 24px;
-      box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.1);
-      border: 1px solid rgba(255, 255, 255, 0.7);
+      box-shadow: var(--subtle-shadow); /* Applied new subtle shadow */
+      border: var(--card-border); /* Applied new card border */
     }
 
     .floating-card {
       position: absolute;
       backdrop-filter: blur(14px);
-      background: rgba(255, 255, 255, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 15px 35px rgba(15, 23, 42, 0.08);
+      background: var(--card-bg); /* Use card background variable */
+      border: var(--card-border); /* Applied new card border */
+      box-shadow: var(--subtle-shadow); /* Applied new subtle shadow */
       border-radius: 20px;
       padding: 18px;
     }
 
     .card-1 {
       top: -20px;
-      right: -30px;
+      right: -30px; /* Kept existing position */
       width: 180px;
       animation: floatMini 4s ease-in-out infinite;
     }
 
     .card-2 {
       bottom: 20px;
-      left: -30px;
+      left: -30px; /* Kept existing position */
       width: 200px;
       animation: floatMini 5s ease-in-out infinite;
     }
@@ -337,7 +337,7 @@ img {
     .stats {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 40px;
+      gap: 40px; /* Kept existing gap */
       margin: 120px 0;
     }
 
@@ -345,7 +345,7 @@ img {
       background: transparent;
       padding: 32px;
       border-left: 1px solid rgba(0,0,0,0.06);
-    }
+    } /* Kept existing style, it's clean */
 
     .stat-card:first-child {
       border-left: none;
@@ -399,14 +399,14 @@ img {
       overflow: hidden;
       padding: 34px;
       border-radius: 20px;
-      background: #f8fafc;
-      border: 1px solid rgba(0,0,0,0.03);
+      background: var(--card-bg); /* Use card background variable */
+      border: var(--card-border); /* Applied new card border */
       transition: 0.35s ease;
     }
 
     .feature-card:hover {
-      background: #ffffff;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+      background: var(--bg); /* Use bg variable */
+      box-shadow: var(--subtle-shadow); /* Applied new subtle shadow */
     }
 
     .feature-card:hover {
@@ -515,9 +515,9 @@ img {
     .review-card {
       background: rgba(255, 255, 255, 0.85);
       border-radius: 28px;
-      padding: 34px;
-      border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 10px 35px rgba(15, 23, 42, 0.05);
+      padding: 34px; /* Kept existing padding */
+      border: var(--card-border); /* Applied new card border */
+      box-shadow: var(--subtle-shadow); /* Applied new subtle shadow */
       transition: 0.3s ease;
     }
 
