@@ -46,7 +46,8 @@ body {
 .sidebar {
     width: 250px;
     background: #ffffff;
-    border-right: 1px solid #f1f5f9;
+    border-right: none;
+    box-shadow: 1px 0 0 #E5E7EB;
     padding: 24px 16px;
     display: flex;
     flex-direction: column;
@@ -61,9 +62,21 @@ body {
 
 .sidebar-header {
     display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 32px;
+    flex-direction: column; /* Stack items vertically */
+    align-items: flex-start; /* Align items to the left */
+    margin-bottom: 0px;
+    padding: 0 12px;
+}
+
+.sidebar-header .logo {
+    margin-bottom: 0; 
+}
+
+.sidebar-divider {
+    width: 100%;
+    height: 1px;
+    background-color: #f1f5f9;
+    margin: 16px 0; /* Consistent spacing after logo and before clinic info */
 }
 
 .sidebar-footer {
@@ -103,14 +116,24 @@ body {
 
 /* Logo */
 .logo img {
-    height: 20px;
+    height: 24px; /* Slightly increased for better visibility with new layout */
+}
+
+/* Clinic Label */
+.clinic-label {
+    font-size: 10px; /* Smaller font for the label */
+    color: #94a3b8; /* Muted color */
+    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: 0.05em;
+    margin-bottom: 2px; /* Small gap between label and clinic name */
 }
 
 /* Menu Labels */
 .menu-label {
     font-size: 11px;
     color: #94a3b8;
-    margin: 16px 0 6px;
+    margin: 12px 0 8px 12px;
     text-transform: uppercase;
     font-weight: 500;
     letter-spacing: 0.05em;
@@ -121,7 +144,7 @@ body {
     display: flex;
     align-items: center;
     gap: 12px;
-    padding: 10px;
+    padding: 10px 12px;
     border-radius: 6px;
     cursor: pointer;
     color: #4b5563;
@@ -207,12 +230,12 @@ body {
     font-size: 15px;
     font-weight: 800;
     color: #0f172a;
-    letter-spacing: -0.5px;
+    letter-spacing: -0.25px; /* Slightly adjusted for new font size */
 }
 
 /* ===== Layout spacing ===== */
 .content {
-    padding: 24px;
+    padding: 12px 24px;
 }
 
 /* ===== Header ===== */

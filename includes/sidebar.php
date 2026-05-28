@@ -2,14 +2,18 @@
 
     <div class="sidebar-header">
         <div class="logo">
-            <img src="img/ModClinic_Logo.png" alt="ModClinic Logo">
+            <img src="img/ModClinic.png" alt="ModClinic Logo">
         </div>
+        <div class="sidebar-divider"></div>
         <div class="clinic-info">
+            <div class="clinic-label">Clinic Name</div>
             <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
         </div>
+        <div class="sidebar-divider"></div>
     </div>
 
     <!-- Dashboard -->
+     <div class="menu-label">Overview</div>
     <div class="menu-item active" data-section="dashboard">
         <i class="fa-solid fa-house"></i>
         <span>Dashboard</span>

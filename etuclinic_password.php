@@ -56,11 +56,11 @@ body {
     text-decoration: none;
     color: #020617;
     font-weight: 800;
-    font-size: 20px;
+    font-size: 19px;
     letter-spacing: -0.5px;
 }
 .logo img {
-    height: 60px;
+    height: 40px;
     width: auto;
     object-fit: contain;
 }

@@ -232,7 +232,7 @@
     <!-- Background Blobs -->
     <div class="blob blob-1" style="width: 400px; height: 400px; background: rgba(37, 99, 235, 0.03); top: -100px; left: -100px; filter: blur(100px); position: fixed; z-index: -1;"></div>
 
-    <div class="content" id="contentArea" style="padding: 40px;"></div>
+    <div class="content" id="contentArea" style="padding: 12px 24px;"></div>
 </div>
 <div id="toast" class="toast"></div>
 
@@ -324,7 +324,7 @@ function renderDashboard() {
             <div>
                 <h2>Dashboard</h2>
                 <p class="dashboard-subtitle">
-                    Overview of your clinic activity
+                    Manage today’s clinic operations
                 </p>
             </div>
             <div class="dashboard-filters">
