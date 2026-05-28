@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Etu Clinic</title>
+<title>ModClinic</title>
 
 <!-- Font Awesome -->
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
@@ -146,6 +146,10 @@ body {
     background: rgba(37, 99, 235, 0.08);
     color: #2563eb;
     font-weight: 500;
+}
+
+.menu-item.active i {
+    color: #2563eb;
 }
 
 /* Collapse */
