@@ -88,12 +88,12 @@ body::before {
     text-decoration: none;
     color: var(--text);
     font-weight: 800;
-    font-size: 20px;
+    font-size: 19px;
     letter-spacing: -0.5px;
 }
 
 .logo img {
-    height: 60px;
+    height: 40px;
     width: auto;
     object-fit: contain;
 }
@@ -120,7 +120,7 @@ body::before {
 /* Title */
 .title {
     text-align: left;
-    font-size: 24px;
+    font-size: 23px;
     font-weight: 700;
     margin-bottom: 8px;
     letter-spacing: -0.5px;
@@ -128,7 +128,7 @@ body::before {
 
 .subtitle {
     color: var(--muted);
-    font-size: 15px;
+    font-size: 14px;
     margin-bottom: 30px;
 }
 
@@ -145,7 +145,7 @@ body::before {
 }
 
 label {
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     margin-bottom: 8px;
     display: block;
@@ -157,7 +157,7 @@ input {
     padding: 12px 16px;
     border-radius: 12px;
     border: 1px solid rgba(0, 0, 0, 0.1);
-    font-size: 15px;
+    font-size: 14px;
     transition: 0.2s ease;
     background: white;
 }
@@ -179,7 +179,7 @@ input:focus {
     margin-top: 20px;
     cursor: pointer;
     font-weight: 600;
-    font-size: 15px;
+    font-size: 14px;
     transition: 0.2s ease;
 }
 
@@ -192,7 +192,7 @@ input:focus {
 .footer {
     text-align: center;
     margin-top: 14px;
-    font-size: 13px;
+    font-size: 12px;
 }
 
 .footer a {
@@ -208,7 +208,7 @@ input:focus {
 /* Legal */
 .legal {
     margin-top: 12px;
-    font-size: 11px;
+    font-size: 10px;
     color: #9ca3af;
     text-align: center;
 }

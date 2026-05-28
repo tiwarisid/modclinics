@@ -20,24 +20,6 @@
         overflow: hidden; /* Prevent double scrollbars since .main handles it */
     }
 
-    /* Logo styling for branding consistency */
-    .logo {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        text-decoration: none;
-        color: var(--text);
-        font-weight: 800;
-        font-size: 20px;
-        letter-spacing: -0.5px;
-    }
-
-    .logo img {
-        height: 60px;
-        width: auto;
-        object-fit: contain;
-    }
-
     /* Grid Pattern Overlay */
     .main::before {
         content: "";
@@ -55,7 +37,7 @@
     .dashboard-header h2 {
         font-weight: 800;
         letter-spacing: -1px;
-        font-size: 32px;
+        font-size: 31px;
         margin-bottom: 4px;
     }
 
@@ -82,13 +64,13 @@
         font-weight: 600 !important;
         text-transform: uppercase;
         letter-spacing: 1px;
-        font-size: 11px !important;
+        font-size: 10px !important;
         color: var(--muted) !important;
     }
 
     .patients-table td {
         padding: 10px 16px !important;
-        font-size: 14px;
+        font-size: 13px;
     }
 
     .patients-table th {
@@ -96,7 +78,7 @@
         padding: 10px 16px !important;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
         text-transform: uppercase;
-        font-size: 11px;
+        font-size: 10px;
         letter-spacing: 1px;
         font-weight: 700;
         color: var(--muted);
@@ -127,7 +109,7 @@
         border: none;
         padding: 8px 12px;
         cursor: pointer;
-        font-size: 13px;
+        font-size: 12px;
         color: #4b5563;
         border-radius: 6px;
         display: flex;
@@ -140,7 +122,7 @@
     }
     .actions-content i {
         color: #94a3b8;
-        font-size: 14px;
+        font-size: 13px;
     }
     /* Appointments Table Specifics */
     .patients-table tbody tr:hover {
@@ -233,7 +215,7 @@
         align-items: center;
         gap: 12px;
         z-index: 9999;
-        font-size: 14px;
+        font-size: 13px;
         font-weight: 600;
         border: 1px solid rgba(255, 255, 255, 0.5);
         opacity: 0;
@@ -382,7 +364,7 @@ function renderDashboard() {
                     <select 
                         id="dashFilterMonthName" 
                         onchange="updateMonthValue(); loadDashboardStats()"
-                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;"
+                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px;"
                     >
                         <option value="01">January</option>
                         <option value="02">February</option>
@@ -400,7 +382,7 @@ function renderDashboard() {
                     <select 
                         id="dashFilterYear" 
                         onchange="updateMonthValue(); loadDashboardStats()"
-                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px;"
+                        style="padding: 6px 8px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 12px;"
                     ></select>
                     <input 
                         type="hidden" 

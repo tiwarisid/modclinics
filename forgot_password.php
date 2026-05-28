@@ -38,11 +38,11 @@ body {
     text-decoration: none;
     color: #020617;
     font-weight: 800;
-    font-size: 20px;
+    font-size: 19px;
     letter-spacing: -0.5px;
 }
 .logo img {
-    height: 60px;
+    height: 40px;
     width: auto;
     object-fit: contain;
 }
@@ -60,7 +60,7 @@ body {
 }
 .title {
     text-align: center;
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 600;
     margin-bottom: 20px;
 }
@@ -68,7 +68,7 @@ body {
     margin-bottom: 14px;
 }
 label {
-    font-size: 13px;
+    font-size: 12px;
     color: #374151;
     display: block;
     margin-bottom: 5px;
@@ -78,7 +78,7 @@ input {
     padding: 11px;
     border-radius: 10px;
     border: 1px solid #d1d5db;
-    font-size: 14px;
+    font-size: 13px;
 }
 input:focus {
     outline: none;
@@ -92,7 +92,7 @@ input:focus {
     color: white;
     border: none;
     border-radius: 8px;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
     margin-top: 10px;
 }
@@ -103,7 +103,7 @@ input:focus {
     display: flex;
     justify-content: space-between;
     margin-top: 14px;
-    font-size: 13px;
+    font-size: 12px;
 }
 .footer a {
     color: #374151;
@@ -116,7 +116,7 @@ input:focus {
     margin-bottom: 16px;
     padding: 12px 14px;
     border-radius: 10px;
-    font-size: 14px;
+    font-size: 13px;
 }
 .success {
     background: #ECFDF5;

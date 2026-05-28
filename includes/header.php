@@ -92,23 +92,23 @@ body {
     align-items: center;
     justify-content: center;
     font-weight: 700;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .user-name {
-    font-size: 13px;
+    font-size: 12px;
     font-weight: 600;
     color: #111827;
 }
 
 /* Logo */
 .logo img {
-    height: 32px;
+    height: 20px;
 }
 
 /* Menu Labels */
 .menu-label {
-    font-size: 12px;
+    font-size: 11px;
     color: #94a3b8;
     margin: 16px 0 6px;
     text-transform: uppercase;
@@ -125,7 +125,7 @@ body {
     border-radius: 6px;
     cursor: pointer;
     color: #4b5563;
-    font-size: 14px;
+    font-size: 13px;
     transition: all 0.15s ease;
     text-decoration: none;
 }
@@ -133,7 +133,7 @@ body {
 .menu-item i {
     width: 20px;
     text-align: center;
-    font-size: 16px;
+    font-size: 15px;
     color: #94a3b8; /* Muted slate for a lighter feel */
 }
 
@@ -204,7 +204,7 @@ body {
 }
 
 .clinic-name {
-    font-size: 16px;
+    font-size: 15px;
     font-weight: 800;
     color: #0f172a;
     letter-spacing: -0.5px;
@@ -240,7 +240,7 @@ body {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 14px;
+    font-size: 13px;
     color: #374151;
     cursor: pointer;
     white-space: nowrap;
@@ -255,7 +255,7 @@ body {
     padding: 8px 10px;
     border: 1px solid #f1f5f9;
     border-radius: 6px;
-    font-size: 13px;
+    font-size: 12px;
     background: #f9fafb;
 }
 
@@ -267,19 +267,19 @@ body {
 }
 
 .dashboard-header h2 {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 600;
     color: #111827;
 }
 
 .dashboard-subtitle {
-    font-size: 14px;
+    font-size: 13px;
     color: #6b7280;
     margin-top: 4px;
 }
 
 .last-updated {
-    font-size: 12px;
+    font-size: 11px;
     color: #9ca3af;
 }
 
@@ -306,7 +306,7 @@ body {
 }
 
 .metric-label {
-    font-size: 14px;
+    font-size: 13px;
     color: #64748b;
     text-transform: none;
     letter-spacing: normal;
@@ -315,7 +315,7 @@ body {
 }
 
 .metric-value {
-    font-size: 32px;
+    font-size: 31px;
     font-weight: 600;
     color: #111827;
     letter-spacing: -0.04em;
@@ -345,7 +345,7 @@ body {
     display: inline-block;
     padding: 4px 8px;
     border-radius: 12px;
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 500;
     text-transform: capitalize;
 }
@@ -392,7 +392,7 @@ body {
 }
 
 .panel-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 600;
     color: #111827;
 }
@@ -404,7 +404,7 @@ body {
     color: #475569;
     border-radius: 8px;
     padding: 8px 14px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
@@ -439,7 +439,7 @@ body {
 
 .patients-table th {
     text-align: left;
-    font-size: 12px;
+    font-size: 11px;
     color: #6b7280;
     padding: 12px 16px;
     text-transform: uppercase;
@@ -449,7 +449,7 @@ body {
 
 .patients-table td {
     padding: 14px 16px;
-    font-size: 14px;
+    font-size: 13px;
     color: #111827;
     border-bottom: 1px solid #f1f5f9;
 }
@@ -463,7 +463,7 @@ body {
     text-align: center;
     padding: 20px;
     color: #9ca3af;
-    font-size: 14px;
+    font-size: 13px;
 }
 .modal{
   position:fixed;
@@ -487,7 +487,7 @@ body {
     padding: 8px;
     border: 1px solid #ddd;
     border-radius: 6px;
-    font-size: 14px;
+    font-size: 13px;
     width: 100%;
     box-sizing: border-box;
 }
@@ -505,7 +505,7 @@ body {
     border-radius: 6px;
     background-color: #fff;
     cursor: pointer;
-    font-size: 14px;
+    font-size: 13px;
 }
 
 .modal-content select:hover {
@@ -543,13 +543,13 @@ body {
 }
 
 .message-card i {
-    font-size: 32px;
+    font-size: 31px;
     color: #25d366;
     margin-bottom: 16px;
 }
 
 .message-card h3 {
-    font-size: 18px;
+    font-size: 17px;
     font-weight: 600;
     color: #111827;
     margin-bottom: 8px;
@@ -557,11 +557,11 @@ body {
 
 .message-card p {
     color: #6b7280;
-    font-size: 14px;
+    font-size: 13px;
     line-height: 1.5;
 }
 .modal-content h3{
-  font-size:20px;
+  font-size:19px;
   color:#111827;
   margin-bottom:16px;
 }
@@ -571,7 +571,7 @@ body {
 }
 .form-group label{
   display:block;
-  font-size:13px;
+  font-size:12px;
   font-weight:600;
   color:#374151;
   margin-bottom:5px;
@@ -584,7 +584,7 @@ body {
   padding:10px 12px;
   border:1px solid #d1d5db;
   border-radius:8px;
-  font-size:14px;
+  font-size:13px;
   background:#fff;
   transition:0.2s;
 }
