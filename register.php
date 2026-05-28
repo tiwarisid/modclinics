@@ -237,8 +237,8 @@ input:focus {
 <div class="blob blob-2"></div>
 
 <a href="index.html" class="logo">
-    <img src="img/logo.png" alt="ModClinic Logo">
-    ModClinic
+    <img src="img/ModClinic.png" alt="ModClinic Logo">
+    
 </a>
 
 <div class="container">

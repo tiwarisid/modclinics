@@ -44,6 +44,26 @@ body {
     background: radial-gradient(circle at top, rgba(37, 99, 235, 0.14), transparent 35%),
                 linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
 }
+/* Logo */
+.logo {
+    position: absolute;
+    top: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #020617;
+    font-weight: 800;
+    font-size: 20px;
+    letter-spacing: -0.5px;
+}
+.logo img {
+    height: 60px;
+    width: auto;
+    object-fit: contain;
+}
 .container {
     width: 100%;
     max-width: 420px;
@@ -134,6 +154,11 @@ input:focus {
 </style>
 </head>
 <body>
+<a href="index.html" class="logo">
+    <img src="img/ModClinic.png" alt="ModClinic Logo">
+    
+</a>
+
 <div class="container">
     <div class="card">
         <div class="title">Reset Password</div>

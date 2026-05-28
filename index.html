@@ -112,12 +112,9 @@ img {
     /* HEADER */
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      background: rgba(255, 255, 255, 0.7);
-      backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      background: transparent;
+      backdrop-filter: none;
+      border-bottom: none;
       margin-bottom: 40px;
     }
 
@@ -685,6 +682,11 @@ img {
   .nav-buttons {
     width: 100%;
     flex-direction: column;
+    /* Hide login and start free trial buttons for mobile */
+    display: none; 
+  }
+  .nav-buttons a {
+    width: 100%;
   }
 
   .nav-buttons a {
@@ -702,6 +704,7 @@ img {
   .hero-buttons a {
     width: 100%;
   }
+
 
   .whatsapp-section,
   .cta-section {
@@ -748,8 +751,8 @@ img {
     <header>
       <div class="nav">
         <div class="logo">
-          <img src="img/logo.png" alt="ModClinic" />
-          ModClinic
+          <img src="img/ModClinic.png" alt="ModClinic" />
+          
         </div>
 
       
@@ -799,7 +802,7 @@ img {
       </div>
 
       <div class="hero-visual">
-        <img class="dashboard-card" src="img/appscreen.png" alt="ModClinic App" />
+        <img class="dashboard-card" src="img/modclinic_appscreen.png" alt="ModClinic App" />
 
         <div class="floating-card card-1">
           <div class="mini-title">Today's Appointments</div>
