@@ -46,8 +46,8 @@ try {
             urlencode($token)
         );
 
-        $subject = 'Password Reset - Mod Clinic';
-        $message = "Hello,\n\nYou requested a password reset for your Mod Clinic account.\n\nClick the following link to reset your password:\n\n{$resetLink}\n\nThis link will expire in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nMod Clinic Team";
+        $subject = 'Password Reset - ModClinic';
+        $message = "Hello,\n\nYou requested a password reset for your ModClinic account.\n\nClick the following link to reset your password:\n\n{$resetLink}\n\nThis link will expire in 1 hour.\n\nIf you did not request this, please ignore this email.\n\nBest regards,\nModClinic Team";
 
         $headers = "From: noreply@modclinic.com\r\n";
         $headers .= "Reply-To: noreply@modclinic.com\r\n";
