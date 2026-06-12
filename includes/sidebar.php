@@ -1,10 +1,8 @@
 <div class="sidebar" id="sidebar">
 
     <div class="sidebar-header">
-        <div class="logo">
-            <img src="img/ModClinic.png" alt="ModClinic Logo">
-        </div>
-        <div class="sidebar-divider"></div>
+        
+       
         <div class="clinic-info">
             <div class="clinic-label">Clinic Name</div>
             <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
