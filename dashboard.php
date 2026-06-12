@@ -4,10 +4,10 @@
 <style>
     :root {
         --primary: #2563eb;
-        --text: #1e293b;
+        --text: #020617;
         --muted: #475569;
-        --bg: #f8fafc;
-        --panel: rgba(255, 255, 255, 0.75);
+        --bg: #ffffff;
+        --panel: rgba(255, 255, 255, 0.8);
     }
 
     body {
@@ -15,6 +15,7 @@
         background: 
             radial-gradient(circle at 0% 0%, rgba(37, 99, 235, 0.05), transparent 40%),
             var(--bg);
+        background-attachment: fixed;
         color: var(--text);
         margin: 0;
         overflow: hidden; /* Prevent double scrollbars since .main handles it */
@@ -36,7 +37,7 @@
     /* Dashboard Headers */
     .dashboard-header h2 {
         font-weight: 800;
-        letter-spacing: -1px;
+        letter-spacing: -0.5px;
         font-size: 31px;
         margin-bottom: 4px;
     }
@@ -48,11 +49,12 @@
     }
 
     .metric-card {
-        background: white !important;
-        border-radius: 20px !important;
-        border: 1px solid rgba(0, 0, 0, 0.04) !important;
+        background: var(--panel) !important;
+        backdrop-filter: blur(12px);
+        border-radius: 24px !important;
+        border: 1px solid rgba(255, 255, 255, 0.7) !important;
         padding: 24px !important;
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05) !important;
         transition: transform 0.2s ease;
     }
 
@@ -132,10 +134,10 @@
     /* Main Panel Container */
     .panel {
         background: var(--panel) !important;
-        backdrop-filter: blur(16px);
+        backdrop-filter: blur(12px);
         border-radius: 24px !important;
         border: 1px solid rgba(255, 255, 255, 0.7) !important;
-        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04) !important;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05) !important;
         padding: 30px !important;
         overflow: visible !important;
     }
@@ -145,7 +147,7 @@
         border: 1px solid var(--primary) !important;
         color: var(--text) !important;
         font-weight: 600;
-        border-radius: 10px !important;
+        border-radius: 12px !important;
         padding: 8px 16px !important;
     }
 
@@ -156,7 +158,8 @@
     }
 
     .small-btn:hover, .small-btn.primary:hover {
-        text-shadow: 0.5px 0 0 currentColor;
+        transform: translateY(-2px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
     }
     
     .small-btn.primary {
