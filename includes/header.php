@@ -198,7 +198,7 @@ body {
 
 /* Menu Labels */
 .menu-label {
-    font-size: var(--font-size-sm);
+    font-size: var(--font-size-xs);
     color: var(--color-text-label);
     margin: var(--spacing-md) 0 var(--spacing-sm) var(--spacing-md);
     text-transform: uppercase;
@@ -244,10 +244,14 @@ body {
 
 /* Collapse */
 .sidebar.collapsed .menu-item span,
-.sidebar.collapsed .clinic-info,
+.sidebar.collapsed .clinic-details,
 .sidebar.collapsed .user-details,
 .sidebar.collapsed .menu-label {
     display: none;
+}
+
+.sidebar.collapsed .clinic-info {
+    justify-content: center;
 }
 
 .sidebar.collapsed .menu-item {
@@ -357,7 +361,7 @@ body {
 }
 
 .dashboard-header h2 {
-    font-size: var(--font-size-4xl);
+    font-size: var(--font-size-3xl);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-default);
 }
@@ -396,11 +400,11 @@ body {
 }
 
 .metric-label {
-    font-size: var(--font-size-md);
+    font-size: var(--font-size-sm);
     color: var(--color-text-light-gray);
     text-transform: none;
-    letter-spacing: normal;
-    margin-bottom: var(--spacing-sm);
+    letter-spacing: 0.02em;
+    margin-bottom: var(--spacing-xxs);
     font-weight: var(--font-weight-medium);
 }
 
@@ -481,7 +485,7 @@ body {
 }
 
 .panel-title {
-    font-size: var(--font-size-lg);
+    font-size: var(--font-size-md);
     font-weight: var(--font-weight-semibold);
     color: var(--color-text-default);
 }

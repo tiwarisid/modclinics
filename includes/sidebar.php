@@ -4,8 +4,13 @@
         
        
         <div class="clinic-info">
-            <div class="clinic-label">Clinic Name</div>
-            <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
+            <div class="clinic-icon">
+                <i class="fa-solid fa-house-chimney-medical"></i>
+            </div>
+            <div class="clinic-details">
+                <div class="clinic-label">Medical Center</div>
+                <div class="clinic-name"><?= htmlspecialchars($_SESSION['clinic_name'] ?? 'Clinic') ?></div>
+            </div>
         </div>
         <div class="sidebar-divider"></div>
     </div>
