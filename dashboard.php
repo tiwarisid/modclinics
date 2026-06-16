@@ -2034,7 +2034,7 @@ function renderWhatsApp() {
                 </div>
             </div>
         </div>
-
+        </br>
         <div class="panel">
             <div class="panel-header">
                 <div class="panel-title">
