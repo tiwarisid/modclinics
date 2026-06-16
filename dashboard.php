@@ -70,13 +70,17 @@
         color: var(--muted) !important;
     }
 
+    .patients-table {
+        width: 100% !important;
+    }
+
     .patients-table td {
         padding: 10px 16px !important;
         font-size: 13px;
     }
 
     .patients-table th {
-        background: transparent !important;
+        background: var(--color-background-hover) !important;
         padding: 10px 16px !important;
         border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
         text-transform: uppercase;
@@ -138,7 +142,7 @@
         border-radius: 24px !important;
         border: 1px solid rgba(255, 255, 255, 0.7) !important;
         box-shadow: 0 20px 50px rgba(0, 0, 0, 0.05) !important;
-        padding: 30px !important;
+       
         overflow: visible !important;
     }
 
@@ -1512,7 +1516,7 @@ function loadTreatments(page = 1) {
                 </td>
 
                 <td>
-                    ${escapeHtml(t.clinical_notes || '-')}
+                    <div style="white-space: pre-wrap; max-height: 80px; overflow-y: auto; font-size: 0.9em; line-height: 1.4; color: var(--muted);">${escapeHtml(t.clinical_notes || '-')}</div>
                 </td>
 
                 <td>

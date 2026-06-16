@@ -527,13 +527,14 @@ body {
 }
 
 .patients-table {
-    width: 100%;
+    width: 100% !important;
     border-collapse: collapse;
 }
 
 .patients-table th {
     text-align: left;
     font-size: var(--font-size-sm);
+    background: var(--color-background-hover);
     color: var(--color-text-muted);
     padding: var(--spacing-md) var(--spacing-md);
     text-transform: uppercase;
