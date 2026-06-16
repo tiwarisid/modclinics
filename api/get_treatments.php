@@ -28,8 +28,9 @@ try {
             WHERE t.clinic_id = ?
             AND (
                 p.full_name LIKE ?
+                OR p.phone LIKE ?
                 OR t.title LIKE ?
-                OR t.diagnosis LIKE ?
+                OR t.clinical_notes LIKE ?
             )
             " . ($patient_id ? " AND t.patient_id = ? " : "") . "
             ORDER BY t.id DESC
@@ -39,6 +40,7 @@ try {
 
         $params = [
             $_SESSION['clinic_id'],
+            $like,
             $like,
             $like,
             $like

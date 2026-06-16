@@ -24,7 +24,7 @@ try {
     $countParams = [$clinic_id];
 
     if ($search) {
-        $countSql .= " AND (p.full_name LIKE ? OR p.phone LIKE ? OR t.title LIKE ? OR t.diagnosis LIKE ?)";
+        $countSql .= " AND (p.full_name LIKE ? OR p.phone LIKE ? OR t.title LIKE ? OR t.clinical_notes LIKE ?)";
         $like = "%$search%";
         $countParams[] = $like;
         $countParams[] = $like;
@@ -44,9 +44,7 @@ try {
                 t.id,
                 t.patient_id,
                 t.title,
-                t.diagnosis,
-                t.procedure_notes,
-                t.prescribed_medicines,
+                t.clinical_notes,
                 t.amount,
                 t.amount_paid,
                 t.payment_status,
@@ -61,7 +59,7 @@ try {
                 p.full_name LIKE ?
                 OR p.phone LIKE ?
                 OR t.title LIKE ?
-                OR t.diagnosis LIKE ?
+                OR t.clinical_notes LIKE ?
             )
             ORDER BY t.id DESC
             LIMIT $limit OFFSET $offset
@@ -84,9 +82,7 @@ try {
                 t.id,
                 t.patient_id,
                 t.title,
-                t.diagnosis,
-                t.procedure_notes,
-                t.prescribed_medicines,
+                t.clinical_notes,
                 t.amount,
                 t.amount_paid,
                 t.payment_status,

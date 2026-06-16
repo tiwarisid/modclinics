@@ -1427,7 +1427,7 @@ function renderTreatments() {
                             <th>Patient</th>
                             <th>Phone</th>
                             <th>Treatment</th>
-                            <th>Diagnosis</th>
+                            <th>Clinical Notes</th>
                             <th>Payment</th>
                             <th>Status</th>
                             <th>Actions</th>
@@ -1512,7 +1512,7 @@ function loadTreatments(page = 1) {
                 </td>
 
                 <td>
-                    ${escapeHtml(t.diagnosis || '-')}
+                    ${escapeHtml(t.clinical_notes || '-')}
                 </td>
 
                 <td>
@@ -1600,9 +1600,7 @@ function openAddTreatment(patientId = null, patientName = '') {
     }
 
     document.getElementById("t_title").value = "";
-    document.getElementById("t_diagnosis").value = "";
-    document.getElementById("t_notes").value = "";
-    document.getElementById("t_medicines").value = "";
+    document.getElementById("t_clinical_notes").value = "";
     document.getElementById("t_amount").value = "";
     document.getElementById("t_amount_paid").value = "";
     document.getElementById("t_amount_pending").value = "";
@@ -1654,9 +1652,7 @@ function populateTreatmentForm(treatment) {
 
     patientSelect.onchange = null;
     document.getElementById("t_title").value = treatment.title || "";
-    document.getElementById("t_diagnosis").value = treatment.diagnosis || "";
-    document.getElementById("t_notes").value = treatment.procedure_notes || "";
-    document.getElementById("t_medicines").value = treatment.prescribed_medicines || "";
+    document.getElementById("t_clinical_notes").value = treatment.clinical_notes || "";
     document.getElementById("t_amount").value = treatment.amount || "";
     document.getElementById("t_amount_paid").value = treatment.amount_paid || "";
 
@@ -1686,14 +1682,8 @@ function saveTreatment() {
     const title =
         document.getElementById("t_title").value.trim();
 
-    const diagnosis =
-        document.getElementById("t_diagnosis").value.trim();
-
-    const procedure_notes =
-        document.getElementById("t_notes").value.trim();
-
-    const prescribed_medicines =
-        document.getElementById("t_medicines").value.trim();
+    const clinical_notes =
+        document.getElementById("t_clinical_notes").value.trim();
 
     const amount =
         document.getElementById("t_amount").value.trim() || "0";
@@ -1718,9 +1708,7 @@ function saveTreatment() {
 
     formData.append("patient_id", patient_id);
     formData.append("title", title);
-    formData.append("diagnosis", diagnosis);
-    formData.append("procedure_notes", procedure_notes);
-    formData.append("prescribed_medicines", prescribed_medicines);
+    formData.append("clinical_notes", clinical_notes);
     formData.append("amount", amount);
     formData.append("amount_paid", amount_paid);
     formData.append("payment_status", payment_status);
@@ -2453,21 +2441,9 @@ window.addEventListener('click', () => {
       </div>
 
       <div class="form-group full-width">
-        <label for="t_diagnosis">Diagnosis</label>
+        <label for="t_clinical_notes">Clinical Notes</label>
 
-        <textarea id="t_diagnosis"></textarea>
-      </div>
-
-      <div class="form-group full-width">
-        <label for="t_notes">Procedure Notes</label>
-
-        <textarea id="t_notes"></textarea>
-      </div>
-
-      <div class="form-group full-width">
-        <label for="t_medicines">Prescribed Medicines</label>
-
-        <textarea id="t_medicines"></textarea>
+        <textarea id="t_clinical_notes" placeholder="Enter diagnosis, procedure details, and prescriptions here..."></textarea>
       </div>
 
       <div class="form-group">

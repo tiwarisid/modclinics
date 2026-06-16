@@ -20,9 +20,7 @@ try {
         UPDATE treatments
         SET
             title = ?,
-            diagnosis = ?,
-            procedure_notes = ?,
-            prescribed_medicines = ?,
+            clinical_notes = ?,
             amount = ?,
             amount_paid = ?,
             payment_status = ?,
@@ -33,9 +31,7 @@ try {
 
     $stmt->execute([
         $_POST['title'] ?? '',
-        $_POST['diagnosis'] ?? '',
-        $_POST['procedure_notes'] ?? '',
-        $_POST['prescribed_medicines'] ?? '',
+        $_POST['clinical_notes'] ?? '',
         $_POST['amount'] ?? 0,
         $_POST['amount_paid'] ?? 0,
         $_POST['payment_status'] ?? 'pending',

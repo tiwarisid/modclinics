@@ -43,7 +43,7 @@ try {
             p.phone,
             t.next_followup_date,
             t.title as treatment_title,
-            t.diagnosis
+            t.clinical_notes
         FROM patients p
         JOIN treatments t ON p.id = t.patient_id
         WHERE p.clinic_id = ?

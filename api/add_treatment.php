@@ -16,9 +16,7 @@ if (!isset($_SESSION['clinic_id'])) {
 try {
     $patient_id = $_POST['patient_id'] ?? null;
     $title = trim($_POST['title'] ?? '');
-    $diagnosis = $_POST['diagnosis'] ?? '';
-    $procedure_notes = $_POST['procedure_notes'] ?? '';
-    $prescribed_medicines = $_POST['prescribed_medicines'] ?? '';
+    $clinical_notes = $_POST['clinical_notes'] ?? '';
     $amount = !empty($_POST['amount']) ? $_POST['amount'] : 0;
     $amount_paid = !empty($_POST['amount_paid']) ? $_POST['amount_paid'] : 0;
     $payment_status = $_POST['payment_status'] ?? 'pending';
@@ -50,24 +48,20 @@ try {
             clinic_id,
             patient_id,
             title,
-            diagnosis,
-            procedure_notes,
-            prescribed_medicines,
+            clinical_notes,
             amount,
             amount_paid,
             payment_status,
             next_followup_date
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
         $_SESSION['clinic_id'],
         $patient_id,
         $title,
-        $diagnosis,
-        $procedure_notes,
-        $prescribed_medicines,
+        $clinical_notes,
         $amount,
         $amount_paid,
         $payment_status,
