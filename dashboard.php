@@ -72,17 +72,29 @@
 
     .patients-table {
         width: 100% !important;
+        border-collapse: collapse;
+    }
+
+    .patients-table tbody tr {
+        border-bottom: 1px solid rgba(0, 0, 0, 0.04) !important;
+        transition: background-color 0.2s ease;
+    }
+
+    .patients-table tbody tr:hover {
+        background-color: rgba(37, 99, 235, 0.025) !important;
     }
 
     .patients-table td {
-        padding: 10px 16px !important;
+        padding: 14px 16px !important;
         font-size: 13px;
+        color: var(--color-text-secondary);
+        vertical-align: middle;
     }
 
     .patients-table th {
         background: var(--color-background-hover) !important;
-        padding: 10px 16px !important;
-        border-bottom: 1px solid rgba(0, 0, 0, 0.05) !important;
+        padding: 12px 16px !important;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.06) !important;
         text-transform: uppercase;
         font-size: 10px;
         letter-spacing: 1px;
@@ -130,10 +142,6 @@
         color: #94a3b8;
         font-size: 13px;
     }
-    /* Appointments Table Specifics */
-    .patients-table tbody tr:hover {
-        background-color: inherit !important;
-    }
 
     /* Main Panel Container */
     .panel {
@@ -149,26 +157,38 @@
     .small-btn, .small-btn.primary {
         background-color: var(--primary) !important;
         border: 1px solid var(--primary) !important;
-        color: var(--text) !important;
+        color: #ffffff !important;
         font-weight: 600;
         border-radius: 12px !important;
         padding: 8px 16px !important;
+        cursor: pointer;
+        transition: all 0.2s ease !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .small-btn {
         background-color: #fff !important;
-        border: 1px solid rgba(0,0,0,0.1) !important;
-        color: var(--text) !important;
+        border: 1px solid rgba(0,0,0,0.08) !important;
+        color: var(--color-text-secondary) !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.02) !important;
     }
 
-    .small-btn:hover, .small-btn.primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+    .small-btn:hover {
+        background-color: #f9fafb !important;
+        border-color: rgba(0,0,0,0.15) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05) !important;
+    }
+
+    .small-btn.primary:hover {
+        background-color: var(--color-primary-dark) !important;
+        border-color: var(--color-primary-dark) !important;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.2) !important;
     }
     
-    .small-btn.primary {
-        color: #ffffff !important;
-    }
     .actions-dropdown.active { z-index: 100; }
     .actions-dropdown.active .actions-content { display: block; }
     
@@ -178,18 +198,23 @@
         min-height: 100vh;
         padding-bottom: 200px !important; /* Space for menus at the bottom of lists */
     }
+
     input, select, textarea {
         border-radius: 12px !important;
-        border: 1px solid rgba(0, 0, 0, 0.1) !important;
+        border: 1px solid rgba(0, 0, 0, 0.08) !important;
         padding: 10px 14px !important;
         background: white !important;
         font-family: inherit;
+        font-size: 13px !important;
+        color: var(--color-text-default) !important;
+        transition: all 0.2s ease !important;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.01) !important;
     }
 
-    input:focus {
+    input:focus, select:focus, textarea:focus {
         border-color: var(--primary) !important;
-        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1) !important;
-        outline: none;
+        box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.12) !important;
+        outline: none !important;
     }
 
     .status-badge { border-radius: 8px !important; font-weight: 600 !important; }
@@ -327,6 +352,59 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
+    }
+    /* Custom Message Cards override */
+    .message-card {
+        background: #ffffff !important;
+        border: 1px solid rgba(0,0,0,0.06) !important;
+        border-radius: 16px !important;
+        padding: 24px !important;
+        text-align: center !important;
+        cursor: pointer !important;
+        transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1) !important;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.01), 0 2px 4px -1px rgba(0,0,0,0.01) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+    }
+    
+    .message-card:hover {
+        border-color: #25d366 !important;
+        box-shadow: 0 12px 20px -8px rgba(37, 211, 102, 0.15) !important;
+        transform: translateY(-3px) !important;
+    }
+
+    .message-card i {
+        font-size: 28px !important;
+        color: #25d366 !important;
+        background: rgba(37, 211, 102, 0.08) !important;
+        width: 60px !important;
+        height: 60px !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        margin-bottom: 16px !important;
+        transition: all 0.2s ease !important;
+    }
+    
+    .message-card:hover i {
+        background: #25d366 !important;
+        color: #ffffff !important;
+        transform: scale(1.05);
+    }
+    
+    .message-card h3 {
+        font-size: 15px !important;
+        font-weight: 700 !important;
+        color: #111827 !important;
+        margin-bottom: 8px !important;
+    }
+    
+    .message-card p {
+        color: #6b7280 !important;
+        font-size: 12px !important;
+        line-height: 1.5 !important;
     }
 </style>
 <div class="main">
@@ -501,24 +579,44 @@ function renderDashboard() {
             </div>
         </div>
 
-        <div class="metrics-grid">
-            <div class="metric-card">
-                <div class="metric-label">Total Patients</div>
-                <div class="metric-value" id="totalPatients">--</div>
+        <div class="reports-kpi-grid">
+            <div class="reports-card">
+                <div class="reports-card-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                    <i class="fa-solid fa-users"></i>
+                </div>
+                <div class="reports-card-info">
+                    <div class="reports-card-label">Total Patients</div>
+                    <div class="reports-card-value" id="totalPatients">--</div>
+                </div>
             </div>
-            <div class="metric-card">
-                <div class="metric-label">Appointments</div>
-                <div class="metric-value" id="appointmentsCount">--</div>
+            <div class="reports-card">
+                <div class="reports-card-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                    <i class="fa-regular fa-calendar-check"></i>
+                </div>
+                <div class="reports-card-info">
+                    <div class="reports-card-label">Appointments</div>
+                    <div class="reports-card-value" id="appointmentsCount">--</div>
+                </div>
             </div>
 
-            <div class="metric-card">
-                <div class="metric-label">Pending Amount</div>
-                <div class="metric-value" id="pendingAmount">--</div>
+            <div class="reports-card">
+                <div class="reports-card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                </div>
+                <div class="reports-card-info">
+                    <div class="reports-card-label">Pending Amount</div>
+                    <div class="reports-card-value" id="pendingAmount">--</div>
+                </div>
             </div>
 
-            <div class="metric-card">
-                <div class="metric-label">Collections</div>
-                <div class="metric-value" id="collectionsAmount">--</div>
+            <div class="reports-card">
+                <div class="reports-card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                    <i class="fa-solid fa-wallet"></i>
+                </div>
+                <div class="reports-card-info">
+                    <div class="reports-card-label">Collections</div>
+                    <div class="reports-card-value" id="collectionsAmount">--</div>
+                </div>
             </div>
         </div>
 
@@ -677,20 +775,24 @@ function renderPatients() {
         </div>
 
         <div class="panel">
-            <div class="panel-header">
-    <div class="panel-title">Patients List</div>
-
-    <div style="display:flex; gap:10px;">
-        <input 
-            type="text" 
-            id="patientSearch" 
-            placeholder="Search patients..."
-            oninput="loadPatients()"
-            style="padding:6px 10px; border:1px solid #ddd; border-radius:6px;"
-        >
-        <button class="small-btn" onclick="openAddPatient()">+ Add Patient</button>
-    </div>
-</div>
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); gap: 16px; flex-wrap: wrap;">
+                <div class="panel-title" style="font-weight: 700; font-size: 15px; color: var(--color-text-default); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-user-group" style="color: var(--primary);"></i> Patients List
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 12px; pointer-events: none;"></i>
+                        <input 
+                            type="text" 
+                            id="patientSearch" 
+                            placeholder="Search patients..."
+                            oninput="loadPatients()"
+                            style="padding-left: 36px !important; width: 220px;"
+                        >
+                    </div>
+                    <button class="small-btn primary" onclick="openAddPatient()"><i class="fa-solid fa-plus"></i> Add Patient</button>
+                </div>
+            </div>
 
             <div class="table-wrap">
                 <table class="patients-table">
@@ -1028,26 +1130,21 @@ function renderAppointments() {
         </div>
 
         <div class="panel">
-            <div class="panel-header">
-
-                <div class="panel-title">
-                    Appointments List
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); gap: 16px; flex-wrap: wrap;">
+                <div class="panel-title" style="font-weight: 700; font-size: 15px; color: var(--color-text-default); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-regular fa-calendar" style="color: var(--primary);"></i> Appointments List
                 </div>
-
-                <div style="display:flex; gap:10px;">
-
-                    <input 
-                        type="text" 
-                        id="appointmentSearch" 
-                        placeholder="Search appointments..."
-                        oninput="loadAppointments()"
-                        style="
-                            padding:6px 10px;
-                            border:1px solid #ddd;
-                            border-radius:6px;
-                        "
-                    >
-
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 12px; pointer-events: none;"></i>
+                        <input 
+                            type="text" 
+                            id="appointmentSearch" 
+                            placeholder="Search appointments..."
+                            oninput="loadAppointments()"
+                            style="padding-left: 36px !important; width: 220px;"
+                        >
+                    </div>
                 </div>
             </div>
 
@@ -1496,29 +1593,22 @@ function renderTreatments() {
         </div>
 
         <div class="panel">
-
-            <div class="panel-header">
-
-                <div class="panel-title">
-                    Treatments List
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); gap: 16px; flex-wrap: wrap;">
+                <div class="panel-title" style="font-weight: 700; font-size: 15px; color: var(--color-text-default); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-regular fa-clipboard" style="color: var(--primary);"></i> Treatments List
                 </div>
-
-                <div style="display:flex; gap:10px;">
-
-                    <input 
-                        type="text" 
-                        id="treatmentSearch" 
-                        placeholder="Search treatments..."
-                        oninput="loadTreatments()"
-                        style="
-                            padding:6px 10px;
-                            border:1px solid #ddd;
-                            border-radius:6px;
-                        "
-                    >
-
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <div style="position: relative;">
+                        <i class="fa-solid fa-magnifying-glass" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--color-text-muted); font-size: 12px; pointer-events: none;"></i>
+                        <input 
+                            type="text" 
+                            id="treatmentSearch" 
+                            placeholder="Search treatments..."
+                            oninput="loadTreatments()"
+                            style="padding-left: 36px !important; width: 220px;"
+                        >
+                    </div>
                 </div>
-
             </div>
 
             <div class="table-wrap">
@@ -1901,12 +1991,12 @@ function renderUsers() {
         </div>
 
         <div class="panel">
-            <div class="panel-header">
-                <div class="panel-title">
-                    Users List
+            <div class="panel-header" style="display: flex; justify-content: space-between; align-items: center; padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05); gap: 16px; flex-wrap: wrap;">
+                <div class="panel-title" style="font-weight: 700; font-size: 15px; color: var(--color-text-default); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-regular fa-id-badge" style="color: var(--primary);"></i> Users List
                 </div>
-                <button class="small-btn" onclick="openAddUserModal()">
-                    + Add User
+                <button class="small-btn primary" onclick="openAddUserModal()">
+                    <i class="fa-solid fa-plus"></i> Add User
                 </button>
             </div>
 
