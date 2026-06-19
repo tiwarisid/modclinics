@@ -2480,25 +2480,6 @@ function renderReports() {
                             <canvas id="chartPatientGrowth"></canvas>
                         </div>
                     </div>
-                    <div class="reports-chart-panel">
-                        <div class="reports-chart-title">
-                            <span><i class="fa-solid fa-chart-pie" style="color: #ec4899; margin-right: 8px;"></i>Demographics (Gender)</span>
-                        </div>
-                        <div style="height: 300px; position: relative;">
-                            <canvas id="chartDemographicsGender"></canvas>
-                        </div>
-                    </div>
-                </div>
-                <br>
-                <div class="reports-grid-2">
-                    <div class="reports-chart-panel">
-                        <div class="reports-chart-title">
-                            <span><i class="fa-solid fa-id-card-clip" style="color: #06b6d4; margin-right: 8px;"></i>Patient Age Distribution</span>
-                        </div>
-                        <div style="height: 300px; position: relative;">
-                            <canvas id="chartDemographicsAge"></canvas>
-                        </div>
-                    </div>
                     <div class="reports-chart-panel" style="display: flex; flex-direction: column;">
                         <div class="reports-chart-title">
                             <span><i class="fa-solid fa-calendar-check" style="color: #6366f1; margin-right: 8px;"></i>Appointment Status Summary</span>
@@ -2556,8 +2537,6 @@ function loadReportsData() {
     if (reportsCharts.chart1) { reportsCharts.chart1.destroy(); reportsCharts.chart1 = null; }
     if (reportsCharts.chart2) { reportsCharts.chart2.destroy(); reportsCharts.chart2 = null; }
     if (reportsCharts.chart3) { reportsCharts.chart3.destroy(); reportsCharts.chart3 = null; }
-    if (reportsCharts.chart4) { reportsCharts.chart4.destroy(); reportsCharts.chart4 = null; }
-    if (reportsCharts.chart5) { reportsCharts.chart5.destroy(); reportsCharts.chart5 = null; }
 
     fetch(`api/reports_data.php?year=${currentReportYear}`)
         .then(res => res.json())
@@ -2747,60 +2726,6 @@ function loadReportsData() {
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         fill: true,
                         tension: 0.3
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { stepSize: 1 }
-                        }
-                    }
-                }
-            });
-
-            // Chart 4: Demographics Gender (Pie)
-            const ctx4 = document.getElementById('chartDemographicsGender').getContext('2d');
-            const gLabels = data.demographics.gender.map(g => g.gender.charAt(0).toUpperCase() + g.gender.slice(1));
-            const gCounts = data.demographics.gender.map(g => g.count);
-            
-            reportsCharts.chart4 = new Chart(ctx4, {
-                type: 'pie',
-                data: {
-                    labels: gLabels,
-                    datasets: [{
-                        data: gCounts,
-                        backgroundColor: ['#3b82f6', '#ec4899', '#9ca3af', '#f59e0b']
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false
-                }
-            });
-
-            // Chart 5: Age distribution chart
-            const ctx5 = document.getElementById('chartDemographicsAge').getContext('2d');
-            const ageOrder = ['Under 18', '18-35', '36-50', 'Over 50', 'Unspecified'];
-            const ageMap = {};
-            data.demographics.age_group.forEach(a => {
-                ageMap[a.age_group] = a.count;
-            });
-            const ageLabels = ageOrder;
-            const ageCounts = ageOrder.map(label => ageMap[label] || 0);
-
-            reportsCharts.chart5 = new Chart(ctx5, {
-                type: 'bar',
-                data: {
-                    labels: ageLabels,
-                    datasets: [{
-                        label: 'Patients Count',
-                        data: ageCounts,
-                        backgroundColor: 'rgba(6, 182, 212, 0.7)',
-                        borderColor: '#06b6d4',
-                        borderWidth: 1
                     }]
                 },
                 options: {
