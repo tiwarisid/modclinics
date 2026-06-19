@@ -1516,7 +1516,9 @@ function loadTreatments(page = 1) {
                 </td>
 
                 <td>
-                    <div style="white-space: pre-wrap; max-height: 80px; overflow-y: auto; font-size: 0.9em; line-height: 1.4; color: var(--muted);">${escapeHtml(t.clinical_notes || '-')}</div>
+                    <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; font-size: 0.9em; line-height: 1.4; color: var(--muted);" title="${escapeHtml(t.clinical_notes || '')}">
+                        ${escapeHtml((t.clinical_notes || '').trim().split('\n')[0] || '-')}${(t.clinical_notes || '').trim().split('\n').length > 1 ? '...' : ''}
+                    </div>
                 </td>
 
                 <td>
