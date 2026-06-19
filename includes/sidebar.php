@@ -18,6 +18,10 @@
         <i class="fa-solid fa-house"></i>
         <span>Dashboard</span>
     </div>
+    <div class="menu-item" data-section="reports">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Reports</span>
+    </div>
 
     <!-- Clinic -->
     <div class="menu-label">Clinic</div>

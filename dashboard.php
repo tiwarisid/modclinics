@@ -234,6 +234,100 @@
         visibility: visible;
         transform: translateX(-50%) translateY(0);
     }
+
+    /* Reports Dashboard Styles */
+    .reports-kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    .reports-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    .reports-card-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+    }
+    .reports-card-info {
+        flex: 1;
+    }
+    .reports-card-value {
+        font-size: 22px;
+        font-weight: 700;
+        color: #111827;
+        margin-top: 4px;
+    }
+    .reports-card-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #6b7280;
+    }
+    .reports-tabs-container {
+        display: flex;
+        gap: 8px;
+        border-bottom: 1px solid #e5e7eb;
+        margin-bottom: 24px;
+        padding-bottom: 2px;
+    }
+    .reports-tab-btn {
+        background: none;
+        border: none;
+        padding: 10px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        color: #6b7280;
+        cursor: pointer;
+        border-radius: 8px;
+        transition: all 0.2s;
+    }
+    .reports-tab-btn:hover {
+        background: #f3f4f6;
+        color: #374151;
+    }
+    .reports-tab-btn.active {
+        background: rgba(37, 99, 235, 0.08);
+        color: #2563eb;
+    }
+    .reports-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 24px;
+        margin-bottom: 24px;
+    }
+    @media (max-width: 1024px) {
+        .reports-grid-2 {
+            grid-template-columns: 1fr;
+        }
+    }
+    .reports-chart-panel {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid rgba(0, 0, 0, 0.05);
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.02);
+    }
+    .reports-chart-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 16px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
 </style>
 <div class="main">
     <!-- Background Blobs -->
@@ -249,6 +343,8 @@
     let editingUserId = null;
     let currentTodayApptPage = 1;
     let currentApptPage = 1;
+    let currentReportYear = new Date().getFullYear();
+    const reportsCharts = {};
     let currentTreatmentPage = 1;
     const appointmentsPerPage = 10;
     const treatmentsPerPage = 10;
@@ -308,6 +404,8 @@ function renderSection(section) {
         renderUsers();
     } else if (section === "whatsapp") {
         renderWhatsApp();
+    } else if (section === "reports") {
+        renderReports();
     }
 }
 
@@ -2224,6 +2322,502 @@ function saveWhatsAppSettings() {
         console.error('Error saving settings:', err);
         statusDiv.innerHTML = '<span style="color: #dc2626;"><i class="fa-solid fa-exclamation-triangle"></i> Error saving settings</span>';
     });
+}
+
+/* ================= REPORTS ================= */
+
+function renderReports() {
+    const contentArea = document.getElementById("contentArea");
+    if (!contentArea) return;
+
+    loadChartJS().then(() => {
+        contentArea.innerHTML = `
+            <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+                <div>
+                    <h2>Clinic Reports & Analytics</h2>
+                    <p class="dashboard-subtitle">Financial performance, treatment trends, and patient demographics</p>
+                </div>
+                <div style="display: flex; gap: 12px; align-items: center;">
+                    <label for="reportsYearSelect" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Select Year:</label>
+                    <select id="reportsYearSelect" onchange="changeReportsYear(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px;">
+                        <option value="2026" ${currentReportYear == 2026 ? 'selected' : ''}>2026</option>
+                        <option value="2025" ${currentReportYear == 2025 ? 'selected' : ''}>2025</option>
+                        <option value="2024" ${currentReportYear == 2024 ? 'selected' : ''}>2024</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="reports-kpi-grid" id="reportsKpiGrid">
+                <div class="reports-card">
+                    <div class="reports-card-icon" style="background: rgba(37, 99, 235, 0.1); color: #2563eb;">
+                        <i class="fa-solid fa-file-invoice-dollar"></i>
+                    </div>
+                    <div class="reports-card-info">
+                        <div class="reports-card-label">Total Billings</div>
+                        <div class="reports-card-value" id="kpiBilled">₹0.00</div>
+                    </div>
+                </div>
+                <div class="reports-card">
+                    <div class="reports-card-icon" style="background: rgba(16, 185, 129, 0.1); color: #10b981;">
+                        <i class="fa-solid fa-wallet"></i>
+                    </div>
+                    <div class="reports-card-info">
+                        <div class="reports-card-label">Total Collected</div>
+                        <div class="reports-card-value" id="kpiCollected">₹0.00</div>
+                    </div>
+                </div>
+                <div class="reports-card">
+                    <div class="reports-card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </div>
+                    <div class="reports-card-info">
+                        <div class="reports-card-label">Outstanding Payments</div>
+                        <div class="reports-card-value" id="kpiPending">₹0.00</div>
+                    </div>
+                </div>
+                <div class="reports-card">
+                    <div class="reports-card-icon" style="background: rgba(139, 92, 246, 0.1); color: #8b5cf6;">
+                        <i class="fa-solid fa-calendar-check"></i>
+                    </div>
+                    <div class="reports-card-info">
+                        <div class="reports-card-label">Conversion Rate</div>
+                        <div class="reports-card-value" id="kpiConversion">0%</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="reports-tabs-container">
+                <button class="reports-tab-btn active" id="btnTabFinancial" onclick="switchReportsTab('financial')">
+                    <i class="fa-solid fa-coins" style="margin-right: 6px;"></i>Financials
+                </button>
+                <button class="reports-tab-btn" id="btnTabTreatments" onclick="switchReportsTab('treatments')">
+                    <i class="fa-solid fa-stethoscope" style="margin-right: 6px;"></i>Treatments
+                </button>
+                <button class="reports-tab-btn" id="btnTabPatients" onclick="switchReportsTab('patients')">
+                    <i class="fa-solid fa-users" style="margin-right: 6px;"></i>Patients & Appts
+                </button>
+            </div>
+
+            <!-- Tab Content Panels -->
+            <!-- FINANCIAL TAB -->
+            <div id="panelFinancial" class="reports-tab-panel">
+                <div class="reports-grid-2">
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-chart-bar" style="color: #2563eb; margin-right: 8px;"></i>Monthly Billings vs Collections</span>
+                        </div>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="chartFinancialTrend"></canvas>
+                        </div>
+                    </div>
+                    <div class="reports-chart-panel" style="display: flex; flex-direction: column;">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-user-clock" style="color: #f59e0b; margin-right: 8px;"></i>Outstanding Payments List</span>
+                        </div>
+                        <div style="flex: 1; overflow-y: auto; max-height: 300px;">
+                            <table class="patients-table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Patient</th>
+                                        <th>Treatment</th>
+                                        <th>Outstanding</th>
+                                        <th>Remind</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportsOutstandingTableBody">
+                                    <tr><td colspan="4" style="text-align: center; color: #6b7280; padding: 20px;">Loading outstanding list...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TREATMENTS TAB -->
+            <div id="panelTreatments" class="reports-tab-panel" style="display: none;">
+                <div class="reports-grid-2">
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-chart-pie" style="color: #8b5cf6; margin-right: 8px;"></i>Revenue Share by Treatment Type</span>
+                        </div>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="chartTreatmentsRevenue"></canvas>
+                        </div>
+                    </div>
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-list-ol" style="color: #2563eb; margin-right: 8px;"></i>Top Treatments Performance</span>
+                        </div>
+                        <div style="overflow-x: auto;">
+                            <table class="patients-table" style="width: 100%;">
+                                <thead>
+                                    <tr>
+                                        <th>Title</th>
+                                        <th>Count</th>
+                                        <th>Total Revenue</th>
+                                        <th>Avg Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="reportsTreatmentsTableBody">
+                                    <tr><td colspan="4" style="text-align: center; color: #6b7280; padding: 20px;">Loading treatments...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PATIENTS TAB -->
+            <div id="panelPatients" class="reports-tab-panel" style="display: none;">
+                <div class="reports-grid-2">
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-user-plus" style="color: #10b981; margin-right: 8px;"></i>New Patient Registrations</span>
+                        </div>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="chartPatientGrowth"></canvas>
+                        </div>
+                    </div>
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-chart-pie" style="color: #ec4899; margin-right: 8px;"></i>Demographics (Gender)</span>
+                        </div>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="chartDemographicsGender"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <br>
+                <div class="reports-grid-2">
+                    <div class="reports-chart-panel">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-id-card-clip" style="color: #06b6d4; margin-right: 8px;"></i>Patient Age Distribution</span>
+                        </div>
+                        <div style="height: 300px; position: relative;">
+                            <canvas id="chartDemographicsAge"></canvas>
+                        </div>
+                    </div>
+                    <div class="reports-chart-panel" style="display: flex; flex-direction: column;">
+                        <div class="reports-chart-title">
+                            <span><i class="fa-solid fa-calendar-check" style="color: #6366f1; margin-right: 8px;"></i>Appointment Status Summary</span>
+                        </div>
+                        <div style="flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 16px; padding: 20px;">
+                            <div id="reportsAppointmentStatsList" style="display: flex; flex-direction: column; gap: 12px;">
+                                <!-- Dynamically filled appointment metrics -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        loadReportsData();
+    });
+}
+
+function loadChartJS() {
+    return new Promise((resolve) => {
+        if (window.Chart) {
+            resolve();
+            return;
+        }
+        const script = document.createElement('script');
+        script.src = 'https://cdn.jsdelivr.net/npm/chart.js';
+        script.onload = () => resolve();
+        document.head.appendChild(script);
+    });
+}
+
+function changeReportsYear(year) {
+    currentReportYear = year;
+    loadReportsData();
+}
+
+function switchReportsTab(tabName) {
+    document.querySelectorAll('.reports-tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.reports-tab-panel').forEach(panel => panel.style.display = 'none');
+
+    if (tabName === 'financial') {
+        document.getElementById('btnTabFinancial').classList.add('active');
+        document.getElementById('panelFinancial').style.display = 'block';
+    } else if (tabName === 'treatments') {
+        document.getElementById('btnTabTreatments').classList.add('active');
+        document.getElementById('panelTreatments').style.display = 'block';
+    } else if (tabName === 'patients') {
+        document.getElementById('btnTabPatients').classList.add('active');
+        document.getElementById('panelPatients').style.display = 'block';
+    }
+}
+
+function loadReportsData() {
+    // Destroy previous charts to avoid overlapping issues when loading new data/years
+    if (reportsCharts.chart1) { reportsCharts.chart1.destroy(); reportsCharts.chart1 = null; }
+    if (reportsCharts.chart2) { reportsCharts.chart2.destroy(); reportsCharts.chart2 = null; }
+    if (reportsCharts.chart3) { reportsCharts.chart3.destroy(); reportsCharts.chart3 = null; }
+    if (reportsCharts.chart4) { reportsCharts.chart4.destroy(); reportsCharts.chart4 = null; }
+    if (reportsCharts.chart5) { reportsCharts.chart5.destroy(); reportsCharts.chart5 = null; }
+
+    fetch(`api/reports_data.php?year=${currentReportYear}`)
+        .then(res => res.json())
+        .then(data => {
+            if (data.error) {
+                alert('Error loading reports: ' + data.error);
+                return;
+            }
+
+            // 1. KPI metrics
+            document.getElementById('kpiBilled').textContent = '₹' + data.financials.total_billed.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiCollected').textContent = '₹' + data.financials.total_collected.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            document.getElementById('kpiPending').textContent = '₹' + data.financials.total_pending.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+            // Calculate appointment conversion rate
+            let completedAppts = 0;
+            let totalAppts = 0;
+            if (data.appointments && data.appointments.length > 0) {
+                data.appointments.forEach(a => {
+                    totalAppts += a.count;
+                    if (a.status === 'completed' || a.status === 'confirmed') {
+                        completedAppts += a.count;
+                    }
+                });
+            }
+            const conversionRate = totalAppts > 0 ? Math.round((completedAppts / totalAppts) * 100) : 0;
+            document.getElementById('kpiConversion').textContent = conversionRate + '%';
+
+            // 2. Render Outstanding Payments list
+            const outstandingBody = document.getElementById('reportsOutstandingTableBody');
+            if (data.pending_payments && data.pending_payments.length > 0) {
+                outstandingBody.innerHTML = data.pending_payments.map(p => `
+                    <tr>
+                        <td style="font-weight: 600;">${escapeHtml(p.patient_name)}</td>
+                        <td>${escapeHtml(p.treatment_title)}</td>
+                        <td style="color: #dc2626; font-weight: 600;">₹${p.pending_amount.toFixed(2)}</td>
+                        <td>
+                            <a href="https://wa.me/91${p.phone}?text=${encodeURIComponent('Hello ' + p.patient_name + ', this is a friendly reminder from our clinic regarding an outstanding balance of ₹' + p.pending_amount.toFixed(2) + ' for your ' + p.treatment_title + ' treatment. Kindly settle it at your earliest convenience.')}" 
+                               target="_blank" 
+                               class="small-btn" 
+                               style="color: #25d366 !important; border-color: #25d366 !important; font-size: 11px; padding: 4px 8px; display: inline-flex; align-items: center; gap: 4px; text-decoration: none; border-radius: 8px;">
+                                <i class="fa-brands fa-whatsapp"></i> Remind
+                            </a>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                outstandingBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #10b981; font-weight: 600; padding: 20px;">No outstanding payments!</td></tr>`;
+            }
+
+            // 3. Render Popular Treatments list
+            const treatmentsBody = document.getElementById('reportsTreatmentsTableBody');
+            if (data.treatments && data.treatments.length > 0) {
+                treatmentsBody.innerHTML = data.treatments.map(t => `
+                    <tr>
+                        <td style="font-weight: 600;">${escapeHtml(t.title)}</td>
+                        <td>${t.count}</td>
+                        <td>₹${t.total_revenue.toFixed(2)}</td>
+                        <td>₹${t.avg_cost.toFixed(2)}</td>
+                    </tr>
+                `).join('');
+            } else {
+                treatmentsBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #6b7280; padding: 20px;">No treatments recorded in ${currentReportYear}</td></tr>`;
+            }
+
+            // 4. Render Appointments summary list
+            const apptsList = document.getElementById('reportsAppointmentStatsList');
+            const statusLabels = {
+                'scheduled': 'Scheduled',
+                'confirmed': 'Confirmed',
+                'completed': 'Completed',
+                'cancelled': 'Cancelled',
+                'no_show': 'No Show'
+            };
+            const statusColors = {
+                'scheduled': '#3b82f6',
+                'confirmed': '#10b981',
+                'completed': '#059669',
+                'cancelled': '#ef4444',
+                'no_show': '#f59e0b'
+            };
+            
+            if (data.appointments && data.appointments.length > 0) {
+                let html = '<div style="font-weight: 600; font-size: 13px; margin-bottom: 8px;">Total Appointments: ' + totalAppts + '</div>';
+                data.appointments.forEach(a => {
+                    const percent = totalAppts > 0 ? Math.round((a.count / totalAppts) * 100) : 0;
+                    html += `
+                        <div>
+                            <div style="display: flex; justify-content: space-between; font-size: 12px; font-weight: 500; margin-bottom: 4px;">
+                                <span>${statusLabels[a.status] || a.status} (${a.count})</span>
+                                <span>${percent}%</span>
+                            </div>
+                            <div style="width: 100%; height: 8px; background: #e5e7eb; border-radius: 4px; overflow: hidden;">
+                                <div style="width: ${percent}%; height: 100%; background: ${statusColors[a.status] || '#9ca3af'}; border-radius: 4px;"></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                apptsList.innerHTML = html;
+            } else {
+                apptsList.innerHTML = `<div style="text-align: center; color: #6b7280;">No appointments recorded in ${currentReportYear}</div>`;
+            }
+
+            // 5. Render Charts
+            // Chart 1: Financial Monthly Trend (Billed vs Collected)
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+            const billedData = data.monthly_trend.map(m => m.billed);
+            const collectedData = data.monthly_trend.map(m => m.collected);
+
+            const ctx1 = document.getElementById('chartFinancialTrend').getContext('2d');
+            reportsCharts.chart1 = new Chart(ctx1, {
+                type: 'bar',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Billed',
+                            data: billedData,
+                            backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                            borderColor: '#2563eb',
+                            borderWidth: 1
+                        },
+                        {
+                            label: 'Collected',
+                            data: collectedData,
+                            backgroundColor: 'rgba(16, 185, 129, 0.7)',
+                            borderColor: '#10b981',
+                            borderWidth: 1
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                callback: function(value) { return '₹' + value; }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Chart 2: Popular Treatments Share (Pie/Doughnut)
+            if (data.treatments && data.treatments.length > 0) {
+                const ctx2 = document.getElementById('chartTreatmentsRevenue').getContext('2d');
+                const tLabels = data.treatments.map(t => t.title);
+                const tRevenue = data.treatments.map(t => t.total_revenue);
+                
+                reportsCharts.chart2 = new Chart(ctx2, {
+                    type: 'doughnut',
+                    data: {
+                        labels: tLabels,
+                        datasets: [{
+                            data: tRevenue,
+                            backgroundColor: [
+                                '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', 
+                                '#06b6d4', '#6366f1', '#14b8a6', '#f43f5e', '#10b981'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'right',
+                                labels: { boxWidth: 12, font: { size: 10 } }
+                            }
+                        }
+                    }
+                });
+            }
+
+            // Chart 3: Patient Growth (Line chart)
+            const ctx3 = document.getElementById('chartPatientGrowth').getContext('2d');
+            reportsCharts.chart3 = new Chart(ctx3, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [{
+                        label: 'New Patients',
+                        data: data.patient_growth,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        fill: true,
+                        tension: 0.3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+
+            // Chart 4: Demographics Gender (Pie)
+            const ctx4 = document.getElementById('chartDemographicsGender').getContext('2d');
+            const gLabels = data.demographics.gender.map(g => g.gender.charAt(0).toUpperCase() + g.gender.slice(1));
+            const gCounts = data.demographics.gender.map(g => g.count);
+            
+            reportsCharts.chart4 = new Chart(ctx4, {
+                type: 'pie',
+                data: {
+                    labels: gLabels,
+                    datasets: [{
+                        data: gCounts,
+                        backgroundColor: ['#3b82f6', '#ec4899', '#9ca3af', '#f59e0b']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false
+                }
+            });
+
+            // Chart 5: Age distribution chart
+            const ctx5 = document.getElementById('chartDemographicsAge').getContext('2d');
+            const ageOrder = ['Under 18', '18-35', '36-50', 'Over 50', 'Unspecified'];
+            const ageMap = {};
+            data.demographics.age_group.forEach(a => {
+                ageMap[a.age_group] = a.count;
+            });
+            const ageLabels = ageOrder;
+            const ageCounts = ageOrder.map(label => ageMap[label] || 0);
+
+            reportsCharts.chart5 = new Chart(ctx5, {
+                type: 'bar',
+                data: {
+                    labels: ageLabels,
+                    datasets: [{
+                        label: 'Patients Count',
+                        data: ageCounts,
+                        backgroundColor: 'rgba(6, 182, 212, 0.7)',
+                        borderColor: '#06b6d4',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { stepSize: 1 }
+                        }
+                    }
+                }
+            });
+        })
+        .catch(err => {
+            console.error('Error fetching reports data:', err);
+        });
 }
 
 /* ================= HELPERS ================= */
