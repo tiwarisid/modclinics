@@ -406,6 +406,29 @@
         font-size: 12px !important;
         line-height: 1.5 !important;
     }
+
+    /* Fix table container scrolling and pagination display */
+    .table-wrap {
+        width: 100% !important;
+        overflow-x: auto !important;
+        overflow-y: auto !important;
+        max-height: calc(100vh - 290px) !important;
+    }
+
+    .table-wrap::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+    .table-wrap::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .table-wrap::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 3px;
+    }
+    .table-wrap::-webkit-scrollbar-thumb:hover {
+        background: #94a3b8;
+    }
 </style>
 <div class="main">
     <!-- Background Blobs -->
