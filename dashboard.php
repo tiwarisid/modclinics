@@ -439,6 +439,7 @@
 <div id="toast" class="toast"></div>
 
 <script>
+    const currentUserRole = "<?= $_SESSION['role'] ?? 'doctor' ?>";
     let editingPatientId = null;
     let editingTreatmentId = null;
     let editingUserId = null;
@@ -519,7 +520,7 @@ function formatCurrency(value) {
 function renderDashboard() {
     const contentArea = document.getElementById("contentArea");
     const updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toLocaleDateString('sv');
     const currentMonth = today.substring(0, 7);
     const currentYear = today.substring(0, 4);
     const currentMonthNum = today.substring(5, 7);
@@ -622,6 +623,7 @@ function renderDashboard() {
                 </div>
             </div>
 
+            ${currentUserRole === 'doctor' ? `
             <div class="reports-card">
                 <div class="reports-card-icon" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b;">
                     <i class="fa-solid fa-clock-rotate-left"></i>
@@ -641,6 +643,7 @@ function renderDashboard() {
                     <div class="reports-card-value" id="collectionsAmount">--</div>
                 </div>
             </div>
+            ` : ''}
         </div>
 
         <div class="panel">
@@ -687,7 +690,10 @@ function getDashboardFilterQuery() {
     const params = new URLSearchParams();
     params.append('filter_type', filterType);
 
-    if (filterType === 'date' && filterDate) {
+    if (filterType === 'today') {
+        const todayStr = new Date().toLocaleDateString('sv');
+        params.append('filter_date', todayStr);
+    } else if (filterType === 'date' && filterDate) {
         params.append('filter_date', filterDate);
     } else if (filterType === 'month' && filterMonth) {
         params.append('filter_month', filterMonth);
@@ -725,10 +731,10 @@ function loadDashboardStats() {
     fetch('api/dashboard_stats.php?' + query)
         .then(res => res.json())
         .then(data => {
-            document.getElementById('totalPatients').innerText = data.total_patients || '0';
-            document.getElementById('appointmentsCount').innerText = data.appointments_count || '0';
-            document.getElementById('collectionsAmount').innerText = formatCurrency(data.collections || 0);
-            document.getElementById('pendingAmount').innerText = formatCurrency(data.pending_amount || 0);
+            if (document.getElementById('totalPatients')) document.getElementById('totalPatients').innerText = data.total_patients || '0';
+            if (document.getElementById('appointmentsCount')) document.getElementById('appointmentsCount').innerText = data.appointments_count || '0';
+            if (document.getElementById('collectionsAmount')) document.getElementById('collectionsAmount').innerText = formatCurrency(data.collections || 0);
+            if (document.getElementById('pendingAmount')) document.getElementById('pendingAmount').innerText = formatCurrency(data.pending_amount || 0);
         })
         .catch(err => {
             console.error('Error loading dashboard stats:', err);
@@ -912,7 +918,7 @@ function loadPatients(page = 1) {
                         <button class="small-btn" onclick="toggleActionsMenu(event, this)">Actions <i class="fa-solid fa-chevron-down" style="font-size: 10px; margin-left: 4px;"></i></button>
                         <div class="actions-content">
                             <button onclick="openAddAppointment(${p.id}, '${escapeHtml(p.full_name).replace(/'/g, "\\'")}')"><i class="fa-regular fa-calendar" style="width: 18px;"></i> Add Appt</button>
-                            <button onclick="openAddTreatment(${p.id}, '${escapeHtml(p.full_name).replace(/'/g, "\\'")}')"><i class="fa-solid fa-stethoscope" style="width: 18px;"></i> Add Treatment</button>
+                            ${currentUserRole === 'doctor' ? `<button onclick="openAddTreatment(${p.id}, '${escapeHtml(p.full_name).replace(/'/g, "\\\\'")}')"><i class="fa-solid fa-stethoscope" style="width: 18px;"></i> Add Treatment</button>` : ''}
                             <div style="border-top: 1px solid #eee; margin: 4px 0;"></div>
                             <button onclick="editPatientById(${p.id})"><i class="fa-regular fa-edit" style="width: 18px;"></i> Edit Info</button>
                             <button onclick="deletePatient(${p.id})" style="color: #dc2626;"><i class="fa-regular fa-trash-can" style="width: 18px;"></i> Delete</button>
@@ -1335,7 +1341,7 @@ function openAddAppointment(patientId = null, patientName = '') {
     }
 
     // Set default date to today
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toLocaleDateString('sv');
     document.getElementById("a_date").value = today;
     
     document.getElementById("a_time").value = "09:00"; // Default to 9 AM
@@ -1428,7 +1434,7 @@ function populateAppointmentForm(appointment) {
     document.getElementById("a_status").value = appointment.status || "scheduled";
 
     // Set minimum date to today
-    const today = new Date().toISOString().split('T')[0];
+    const today = new Date().toLocaleDateString('sv');
     document.getElementById("a_date").min = today;
 
     // Remove onchange listener from select if it was set for add mode
@@ -2029,13 +2035,14 @@ function renderUsers() {
                         <tr>
                             <th>Name</th>
                             <th>Email</th>
+                            <th>Role</th>
                             <th>Created</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
                     <tbody id="usersTableBody">
                         <tr>
-                            <td colspan="4" class="empty-state">
+                            <td colspan="5" class="empty-state">
                                 Loading...
                             </td>
                         </tr>
@@ -2057,7 +2064,7 @@ function loadUsers() {
             if (!data.length) {
                 tbody.innerHTML = `
                     <tr>
-                        <td colspan="4" class="empty-state">
+                        <td colspan="5" class="empty-state">
                             No users found
                         </td>
                     </tr>
@@ -2069,6 +2076,11 @@ function loadUsers() {
                 <tr>
                     <td>${escapeHtml(u.first_name + ' ' + u.last_name)}</td>
                     <td>${escapeHtml(u.email)}</td>
+                    <td>
+                        <span class="status-badge status-${(u.role || 'doctor').replace('_', '-')}" style="text-transform: capitalize;">
+                            ${escapeHtml(u.role === 'front_office' ? 'Front Office' : (u.role || 'Doctor'))}
+                        </span>
+                    </td>
                     <td>${formatDate(u.created_at)}</td>
                     <td>
                         <button class="small-btn" onclick="editUser(${u.id})">Edit</button>
@@ -2081,7 +2093,7 @@ function loadUsers() {
             console.error('Error loading users:', err);
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="4" class="empty-state">
+                    <td colspan="5" class="empty-state">
                         Error loading users
                 </td>
             </tr>
@@ -2097,6 +2109,7 @@ function openAddUserModal() {
     document.getElementById("u_email").value = "";
     document.getElementById("u_password").value = "";
     document.getElementById("u_password").required = true;
+    document.getElementById("u_role").value = "doctor";
     document.getElementById("userModal").style.display = "flex";
 }
 
@@ -2114,6 +2127,7 @@ function editUser(id) {
                 document.getElementById("u_email").value = user.email;
                 document.getElementById("u_password").value = "";
                 document.getElementById("u_password").required = false;
+                document.getElementById("u_role").value = user.role || "doctor";
                 document.getElementById("userModal").style.display = "flex";
             }
         });
@@ -2139,10 +2153,13 @@ function saveUser() {
         return;
     }
 
+    const role = document.getElementById("u_role").value;
+
     const formData = new FormData();
     formData.append("first_name", firstName);
     formData.append("last_name", lastName);
     formData.append("email", email);
+    formData.append("role", role);
     if (password) {
         formData.append("password", password);
     }
@@ -3288,6 +3305,14 @@ window.addEventListener('click', () => {
 
     <div style="font-size:12px; color:#6b7280; margin-top:-10px; margin-bottom:14px;">
       Leave password empty to keep current password.
+    </div>
+
+    <div class="form-group" style="margin-bottom: 14px;">
+      <label for="u_role">Role</label>
+      <select id="u_role">
+        <option value="doctor">Doctor</option>
+        <option value="front_office">Front Office</option>
+      </select>
     </div>
 
     <div class="modal-actions">

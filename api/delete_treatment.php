@@ -4,9 +4,10 @@ require '../config/db.php';
 
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['clinic_id'])) {
+if (!isset($_SESSION['clinic_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'doctor') {
     echo json_encode([
-        'success' => false
+        'success' => false,
+        'error' => 'Unauthorized. Only doctors can manage treatments.'
     ]);
     exit;
 }

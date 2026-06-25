@@ -4,8 +4,8 @@ require '../config/db.php';
 
 header('Content-Type: application/json');
 
-if (!isset($_SESSION['clinic_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
+if (!isset($_SESSION['clinic_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'doctor') {
+    echo json_encode(['success' => false, 'message' => 'Unauthorized. Only doctors can manage users.']);
     exit;
 }
 

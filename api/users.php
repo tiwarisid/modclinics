@@ -11,7 +11,7 @@ if (!isset($_SESSION['clinic_id'])) {
 
 try {
     $stmt = $pdo->prepare("
-        SELECT id, first_name, last_name, email, created_at
+        SELECT id, first_name, last_name, email, role, created_at
         FROM users
         WHERE clinic_id = ?
         ORDER BY created_at DESC

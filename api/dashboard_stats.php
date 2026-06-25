@@ -33,8 +33,12 @@ try {
     
     // Build date range based on filter type
     if ($filter_type === 'today') {
-        $start_date = date('Y-m-d 00:00:00');
-        $end_date = date('Y-m-d 23:59:59');
+        $today = $filter_date;
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $today)) {
+            $today = date('Y-m-d');
+        }
+        $start_date = $today . ' 00:00:00';
+        $end_date = $today . ' 23:59:59';
     } elseif ($filter_type === 'date') {
         $start_date = $filter_date . ' 00:00:00';
         $end_date = $filter_date . ' 23:59:59';
@@ -74,6 +78,11 @@ try {
     ");
     $stmt->execute([$clinic_id, $start_date, $end_date]);
     $stats['pending_amount'] = floatval($stmt->fetch()['total']);
+    
+    if (isset($_SESSION['role']) && $_SESSION['role'] === 'front_office') {
+        $stats['collections'] = 0.0;
+        $stats['pending_amount'] = 0.0;
+    }
     
     echo json_encode($stats);
     

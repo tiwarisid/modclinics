@@ -155,8 +155,7 @@ input:focus {
 </head>
 <body>
 <a href="index.html" class="logo">
-    <img src="img/ModClinic.png" alt="ModClinic Logo">
-    
+    <img src="img/ModClinics.png" alt="ModClinics Logo">
 </a>
 
 <div class="container">

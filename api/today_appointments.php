@@ -25,7 +25,10 @@ try {
         $start_date = $filter_month . '-01 00:00:00';
         $end_date = $filter_month . '-' . $last_day . ' 23:59:59';
     } else {
-        $today = date('Y-m-d');
+        $today = $filter_date;
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $today)) {
+            $today = date('Y-m-d');
+        }
         $start_date = $today . ' 00:00:00';
         $end_date = $today . ' 23:59:59';
     }

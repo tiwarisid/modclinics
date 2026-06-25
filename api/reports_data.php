@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 ini_set('display_errors', 0);
 error_reporting(0);
 
-if (!isset($_SESSION['clinic_id'])) {
+if (!isset($_SESSION['clinic_id']) || !isset($_SESSION['role']) || $_SESSION['role'] !== 'doctor') {
     echo json_encode(['error' => 'Unauthorized']);
     exit;
 }

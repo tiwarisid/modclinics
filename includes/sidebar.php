@@ -1,3 +1,6 @@
+<?php
+$isDoctor = ($_SESSION['role'] ?? 'doctor') === 'doctor';
+?>
 <div class="sidebar" id="sidebar">
 
     <div class="sidebar-header">
@@ -18,10 +21,12 @@
         <i class="fa-solid fa-house"></i>
         <span>Dashboard</span>
     </div>
+    <?php if ($isDoctor): ?>
     <div class="menu-item" data-section="reports">
         <i class="fa-solid fa-chart-line"></i>
         <span>Reports</span>
     </div>
+    <?php endif; ?>
 
     <!-- Clinic -->
     <div class="menu-label">Clinic</div>
@@ -36,10 +41,12 @@
 
 
 
+    <?php if ($isDoctor): ?>
     <div class="menu-item" data-section="treatments">
         <i class="fa-regular fa-clipboard"></i>
         <span>Treatments</span>
     </div>
+    <?php endif; ?>
 
     <div class="menu-item" data-section="whatsapp">
         <i class="fa-brands fa-whatsapp"></i>
@@ -47,12 +54,14 @@
     </div>
 
     <!-- Settings -->
+    <?php if ($isDoctor): ?>
     <div class="menu-label">Settings</div>
 
     <div class="menu-item" data-section="users">
         <i class="fa-regular fa-id-badge"></i>
         <span>Users</span>
     </div>
+    <?php endif; ?>
 
     <a href="./auth/logout.php" class="menu-item logout-link">
         <i class="fa-solid fa-arrow-right-from-bracket"></i>

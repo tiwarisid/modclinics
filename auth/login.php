@@ -24,6 +24,7 @@ $stmt = $pdo->prepare("
         u.email,
         u.password_hash,
         u.clinic_id,
+        u.role,
         c.name AS clinic_name
     FROM users u
     JOIN clinics c ON u.clinic_id = c.id
@@ -45,5 +46,6 @@ $_SESSION['email'] = $user['email'];
 $_SESSION['name'] = trim($user['first_name'] . ' ' . $user['last_name']);
 $_SESSION['clinic_id'] = $user['clinic_id'];     
 $_SESSION['clinic_name'] = $user['clinic_name']; 
+$_SESSION['role'] = $user['role'] ?? 'doctor'; 
 header("Location: ../dashboard.php");
 exit;
