@@ -136,18 +136,37 @@ try {
 
     // 3. Treatment Popularity (Filtered by treatment_date)
     $stmt = $pdo->prepare("
-        SELECT 
-            title,
-            COUNT(*) as count,
-            COALESCE(SUM(amount), 0) as total_revenue,
-            COALESCE(AVG(amount), 0) as avg_cost
-        FROM treatments
-        WHERE clinic_id = ? AND treatment_date BETWEEN ? AND ?
+        SELECT title, SUM(count) as count, SUM(total_revenue) as total_revenue, AVG(avg_cost) as avg_cost
+        FROM (
+            SELECT 
+                s.name as title,
+                SUM(ti.quantity) as count,
+                SUM(ti.quantity * ti.price_charged) as total_revenue,
+                AVG(ti.price_charged) as avg_cost
+            FROM treatment_items ti
+            JOIN services s ON ti.service_id = s.id
+            JOIN treatments t ON ti.treatment_id = t.id
+            WHERE t.clinic_id = ? AND t.treatment_date BETWEEN ? AND ?
+            GROUP BY s.id, s.name
+            
+            UNION ALL
+            
+            SELECT 
+                t.title as title,
+                COUNT(*) as count,
+                SUM(t.amount) as total_revenue,
+                AVG(t.amount) as avg_cost
+            FROM treatments t
+            WHERE t.clinic_id = ? 
+              AND t.treatment_date BETWEEN ? AND ?
+              AND NOT EXISTS (SELECT 1 FROM treatment_items ti WHERE ti.treatment_id = t.id)
+            GROUP BY t.title
+        ) combined
         GROUP BY title
         ORDER BY count DESC, total_revenue DESC
         LIMIT 10
     ");
-    $stmt->execute([$clinic_id, $startDate, $endDate]);
+    $stmt->execute([$clinic_id, $startDate, $endDate, $clinic_id, $startDate, $endDate]);
     $treatments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($treatments as &$t) {
         $t['count'] = (int)$t['count'];
