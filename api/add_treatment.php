@@ -73,6 +73,24 @@ try {
 
     $treatment_id = $pdo->lastInsertId();
 
+    // Insert treatment line items if provided
+    $items_json = $_POST['items'] ?? '[]';
+    $items = json_decode($items_json, true);
+    if (is_array($items)) {
+        $stmtItem = $pdo->prepare("
+            INSERT INTO treatment_items (treatment_id, service_id, quantity, price_charged)
+            VALUES (?, ?, ?, ?)
+        ");
+        foreach ($items as $item) {
+            $service_id = $item['service_id'] ?? null;
+            $quantity = $item['quantity'] ?? 1;
+            $price_charged = $item['price_charged'] ?? 0;
+            if ($service_id) {
+                $stmtItem->execute([$treatment_id, $service_id, $quantity, $price_charged]);
+            }
+        }
+    }
+
     // Automatically create an appointment if a follow-up date is set
     if (!empty($next_followup_date)) {
         $appt_datetime = $next_followup_date . ' 09:00:00'; // Default to 9 AM

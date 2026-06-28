@@ -455,6 +455,7 @@
     let currentReportStartDate = `${yyyy}-${mm}-01`;
     let currentReportEndDate = `${yyyy}-${mm}-${dd}`;
     const reportsCharts = {};
+    let servicesList = [];
     let currentTreatmentPage = 1;
     const appointmentsPerPage = 10;
     const treatmentsPerPage = 10;
@@ -516,6 +517,8 @@ function renderSection(section) {
         renderWhatsApp();
     } else if (section === "reports") {
         renderReports();
+    } else if (section === "services") {
+        renderServices();
     }
 }
 
@@ -1653,14 +1656,14 @@ function renderTreatments() {
 
                     <thead>
                         <tr>
-                            <th>Patient</th>
-                            <th>Phone</th>
-                            <th>Date</th>
-                            <th>Treatment</th>
-                            <th>Clinical Notes</th>
-                            <th>Payment</th>
-                            <th>Status</th>
-                            <th>Actions</th>
+                            <th style="width: 15%;">Patient</th>
+                            <th style="width: 10%;">Phone</th>
+                            <th style="width: 10%;">Date</th>
+                            <th style="width: 15%;">Treatment</th>
+                            <th style="width: 20%;">Clinical Notes</th>
+                            <th style="width: 10%;">Payment</th>
+                            <th style="width: 10%;">Status</th>
+                            <th style="width: 10%; min-width: 130px; text-align: center;">Actions</th>
                         </tr>
                     </thead>
 
@@ -1746,7 +1749,7 @@ function loadTreatments(page = 1) {
                 </td>
 
                 <td>
-                    <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 250px; font-size: 0.9em; line-height: 1.4; color: var(--muted);" title="${escapeHtml(t.clinical_notes || '')}">
+                    <div style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; font-size: 0.9em; line-height: 1.4; color: var(--muted);" title="${escapeHtml(t.clinical_notes || '')}">
                         ${escapeHtml((t.clinical_notes || '').trim().split('\n')[0] || '-')}${(t.clinical_notes || '').trim().split('\n').length > 1 ? '...' : ''}
                     </div>
                 </td>
@@ -1763,21 +1766,22 @@ function loadTreatments(page = 1) {
                 </td>
 
                 <td>
-
-                    <button
-                        class="small-btn"
-                        onclick="event.stopPropagation(); editTreatment(${t.id})"
-                    >
-                        Edit
-                    </button>
-
-                    <button
-                        class="small-btn"
-                        onclick="event.stopPropagation(); deleteTreatment(${t.id})"
-                    >
-                        Delete
-                    </button>
-
+                    <div style="display: flex; gap: 6px; justify-content: center; align-items: center; white-space: nowrap;">
+                        <button
+                            class="small-btn"
+                            onclick="event.stopPropagation(); editTreatment(${t.id})"
+                            style="margin: 0;"
+                        >
+                            Edit
+                        </button>
+                        <button
+                            class="small-btn"
+                            onclick="event.stopPropagation(); deleteTreatment(${t.id})"
+                            style="margin: 0; color: #dc2626; border-color: #fecaca;"
+                        >
+                            Delete
+                        </button>
+                    </div>
                 </td>
 
             </tr>
@@ -1823,14 +1827,18 @@ function openAddTreatment(patientId = null, patientName = '') {
         patientNameDisplay.style.display = "block";
         patientNameDisplay.textContent = patientName || "Loading...";
         patientIdHidden.value = patientId;
+        document.getElementById("treatmentModalTitle").textContent = `Add Treatment for ${patientName}`;
     } else {
         // If adding from a generic context, show dropdown
         patientSelect.style.display = "block";
         patientNameDisplay.style.display = "none";
         patientNameDisplay.textContent = "";
         patientIdHidden.value = "";
+        document.getElementById("treatmentModalTitle").textContent = "Add Treatment";
         patientSelect.onchange = function() {
             patientIdHidden.value = this.value;
+            const selectedText = this.options[this.selectedIndex].text;
+            document.getElementById("treatmentModalTitle").textContent = this.value ? `Add Treatment for ${selectedText}` : "Add Treatment";
         };
         loadPatientsDropdown();
     }
@@ -1848,6 +1856,22 @@ function openAddTreatment(patientId = null, patientName = '') {
     const mm = String(today.getMonth() + 1).padStart(2, '0');
     const dd = String(today.getDate()).padStart(2, '0');
     document.getElementById("t_date").value = `${yyyy}-${mm}-${dd}`;
+
+    // Fetch and cache services list
+    fetch('api/get_services.php')
+        .then(res => res.json())
+        .then(services => {
+            servicesList = services;
+            const container = document.getElementById("treatmentItemsContainer");
+            if (container) container.innerHTML = "";
+            addTreatmentRow();
+        })
+        .catch(err => {
+            console.error('Error fetching services:', err);
+            const container = document.getElementById("treatmentItemsContainer");
+            if (container) container.innerHTML = "";
+            addTreatmentRow();
+        });
 
     document.getElementById("treatmentModal").style.display = "flex";
     
@@ -1882,6 +1906,7 @@ function editTreatment(treatmentData) {
 
 function populateTreatmentForm(treatment) {
     editingTreatmentId = treatment.id;
+    document.getElementById("treatmentModalTitle").textContent = `Edit Treatment for ${treatment.patient_name}`;
 
     const patientSelect = document.getElementById("t_patient_select");
     const patientNameDisplay = document.getElementById("t_patient_name_display");
@@ -1909,6 +1934,29 @@ function populateTreatmentForm(treatment) {
 
     const tDate = treatment.treatment_date ? treatment.treatment_date.split(' ')[0] : '';
     document.getElementById("t_date").value = tDate;
+
+    // Fetch and cache services list, and populate saved line items
+    fetch('api/get_services.php')
+        .then(res => res.json())
+        .then(services => {
+            servicesList = services;
+            const container = document.getElementById("treatmentItemsContainer");
+            if (container) container.innerHTML = "";
+            
+            if (treatment.items && treatment.items.length > 0) {
+                treatment.items.forEach(item => {
+                    addTreatmentRow(item.service_id, item.quantity, item.price_charged);
+                });
+            } else {
+                addTreatmentRow();
+            }
+        })
+        .catch(err => {
+            console.error('Error fetching services for populate:', err);
+            const container = document.getElementById("treatmentItemsContainer");
+            if (container) container.innerHTML = "";
+            addTreatmentRow();
+        });
 
     document.getElementById("treatmentModal").style.display = "flex";
     initPickers();
@@ -1945,6 +1993,21 @@ function saveTreatment() {
     const treatment_date =
         document.getElementById("t_date").value;
 
+    // Collect treatment items
+    const items = [];
+    document.querySelectorAll(".treatment-item-row").forEach(row => {
+        const service_id = row.querySelector(".t-item-service").value;
+        const quantity = parseInt(row.querySelector(".t-item-qty").value) || 0;
+        const price_charged = parseFloat(row.querySelector(".t-item-price").value) || 0;
+        if (service_id) {
+            items.push({
+                service_id: service_id,
+                quantity: quantity,
+                price_charged: price_charged
+            });
+        }
+    });
+
     if (!patient_id || !title) {
 
         showToast("Patient and title are required", "error");
@@ -1962,6 +2025,7 @@ function saveTreatment() {
     formData.append("payment_status", payment_status);
     formData.append("next_followup_date", next_followup_date);
     formData.append("treatment_date", treatment_date);
+    formData.append("items", JSON.stringify(items));
 
     const url = editingTreatmentId
         ? "api/update_treatment.php"
@@ -3120,6 +3184,254 @@ window.addEventListener('click', () => {
         dropdown.classList.remove('active');
     });
 });
+
+// --- SERVICES & TREATMENT LINE ITEMS CODE ---
+function renderServices() {
+    const contentArea = document.getElementById("contentArea");
+    if (!contentArea) return;
+
+    contentArea.innerHTML = `
+        <div class="dashboard-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <div>
+                <h2>Treatment Settings</h2>
+                <p class="dashboard-subtitle">Configure procedures and standard pricing for your catalog</p>
+            </div>
+            <button class="small-btn primary" onclick="openAddService()"><i class="fa-solid fa-plus"></i> Add Procedure</button>
+        </div>
+
+        <div class="panel">
+            <div class="panel-header" style="padding: 16px 20px; border-bottom: 1px solid rgba(0, 0, 0, 0.05);">
+                <div class="panel-title" style="font-weight: 700; font-size: 15px; color: var(--color-text-default); display: flex; align-items: center; gap: 8px;">
+                    <i class="fa-solid fa-list-check" style="color: var(--primary);"></i> Procedures Catalog
+                </div>
+            </div>
+
+            <div class="table-wrap">
+                <table class="patients-table">
+                    <thead>
+                        <tr>
+                            <th>Procedure Name</th>
+                            <th>Standard Cost</th>
+                            <th style="width: 180px; text-align: center;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="servicesTableBody">
+                        <tr><td colspan="3" style="text-align: center; color: var(--color-text-muted); padding: 20px;">Loading procedures...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    `;
+
+    loadServicesList();
+}
+
+function loadServicesList() {
+    fetch('api/get_services.php')
+        .then(res => res.json())
+        .then(data => {
+            servicesList = data;
+            const tbody = document.getElementById("servicesTableBody");
+            if (!tbody) return;
+
+            if (!data.length) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: var(--color-text-muted); padding: 20px;">No procedures configured. Click "Add Procedure" to start.</td></tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map(s => `
+                <tr>
+                    <td style="font-weight: 600;">${escapeHtml(s.name)}</td>
+                    <td>₹${parseFloat(s.price).toFixed(2)}</td>
+                    <td>
+                        <div style="display: flex; gap: 6px; justify-content: center; align-items: center; white-space: nowrap;">
+                            <button class="small-btn" onclick="openEditService(${s.id}, '${escapeHtml(s.name).replace(/'/g, "\\'")}', ${s.price})" style="margin: 0;">Edit</button>
+                            <button class="small-btn" style="color: #dc2626; border-color: #fecaca; margin: 0;" onclick="deleteService(${s.id})">Delete</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        })
+        .catch(err => {
+            console.error('Error loading services:', err);
+            const tbody = document.getElementById("servicesTableBody");
+            if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="3" style="text-align: center; color: #dc2626; padding: 20px;">Error loading procedures catalog.</td></tr>`;
+            }
+        });
+}
+
+let editingServiceId = null;
+function openAddService() {
+    editingServiceId = null;
+    document.getElementById("serviceModalTitle").textContent = "Add Procedure";
+    document.getElementById("s_name").value = "";
+    document.getElementById("s_price").value = "";
+    document.getElementById("serviceModal").style.display = "flex";
+}
+
+function openEditService(id, name, price) {
+    editingServiceId = id;
+    document.getElementById("serviceModalTitle").textContent = "Edit Procedure";
+    document.getElementById("s_name").value = name;
+    document.getElementById("s_price").value = price;
+    document.getElementById("serviceModal").style.display = "flex";
+}
+
+function closeServiceModal() {
+    document.getElementById("serviceModal").style.display = "none";
+}
+
+function saveService() {
+    const name = document.getElementById("s_name").value.trim();
+    const price = document.getElementById("s_price").value.trim();
+
+    if (!name) {
+        showToast("Procedure name is required", "error");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("name", name);
+    formData.append("price", price || 0);
+    if (editingServiceId) {
+        formData.append("id", editingServiceId);
+    }
+
+    const url = editingServiceId ? 'api/update_service.php' : 'api/add_service.php';
+    fetch(url, {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            closeServiceModal();
+            loadServicesList();
+            showToast(editingServiceId ? "Procedure updated successfully" : "Procedure added successfully");
+        } else {
+            showToast(data.error || "Save failed", "error");
+        }
+    })
+    .catch(err => {
+        console.error('Error saving service:', err);
+        showToast("Server error saving procedure", "error");
+    });
+}
+
+function deleteService(id) {
+    if (!confirm("Are you sure you want to delete this procedure?")) return;
+    
+    const formData = new FormData();
+    formData.append("id", id);
+    fetch('api/delete_service.php', {
+        method: 'POST',
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if (data.success) {
+            loadServicesList();
+            showToast("Procedure deleted successfully");
+        } else {
+            showToast(data.error || "Delete failed", "error");
+        }
+    })
+    .catch(err => {
+        console.error('Error deleting service:', err);
+        showToast("Server error deleting procedure", "error");
+    });
+}
+
+let treatmentRowsCount = 0;
+function addTreatmentRow(serviceId = '', quantity = 1, price = '') {
+    const container = document.getElementById("treatmentItemsContainer");
+    if (!container) return;
+
+    treatmentRowsCount++;
+    const rowId = `t_row_${treatmentRowsCount}`;
+
+    const optionsHtml = servicesList.map(s => 
+        `<option value="${s.id}" data-price="${s.price}" ${s.id == serviceId ? 'selected' : ''}>${escapeHtml(s.name)} (₹${parseFloat(s.price).toFixed(2)})</option>`
+    ).join('');
+
+    const rowDiv = document.createElement("div");
+    rowDiv.id = rowId;
+    rowDiv.className = "treatment-item-row";
+    rowDiv.style = "display: grid; grid-template-columns: 2fr 1fr 1.2fr 1fr auto; gap: 10px; align-items: center; background: #fff; padding: 8px 12px; border-radius: 8px; border: 1px solid #e5e7eb;";
+    rowDiv.innerHTML = `
+        <div>
+            <select class="t-item-service" onchange="onTreatmentServiceChange('${rowId}', this.value)" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 13px;">
+                <option value="">Select Procedure</option>
+                ${optionsHtml}
+            </select>
+        </div>
+        <div>
+            <input type="number" class="t-item-qty" min="1" value="${quantity}" oninput="updateTreatmentRowTotal('${rowId}')" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 13px;">
+        </div>
+        <div>
+            <input type="number" step="0.01" class="t-item-price" value="${price}" oninput="updateTreatmentRowTotal('${rowId}')" placeholder="Price" style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #d1d5db; font-size: 13px;">
+        </div>
+        <div style="font-weight: 600; font-size: 13px; color: var(--color-text-default); text-align: right;" class="t-item-total">
+            ₹0.00
+        </div>
+        <div>
+            <button type="button" class="small-btn" onclick="removeTreatmentRow('${rowId}')" style="color: #dc2626; border-color: #fecaca; padding: 6px 10px; height: 35px;"><i class="fa-solid fa-trash-can"></i></button>
+        </div>
+    `;
+
+    container.appendChild(rowDiv);
+    updateTreatmentRowTotal(rowId);
+}
+
+function removeTreatmentRow(rowId) {
+    const row = document.getElementById(rowId);
+    if (row) {
+        row.remove();
+        calculateTreatmentTotal();
+    }
+}
+
+function onTreatmentServiceChange(rowId, serviceId) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+
+    const select = row.querySelector(".t-item-service");
+    const selectedOption = select.options[select.selectedIndex];
+    const defaultPrice = selectedOption ? selectedOption.getAttribute("data-price") : 0;
+
+    const priceInput = row.querySelector(".t-item-price");
+    priceInput.value = defaultPrice ? parseFloat(defaultPrice).toFixed(2) : '';
+
+    updateTreatmentRowTotal(rowId);
+}
+
+function updateTreatmentRowTotal(rowId) {
+    const row = document.getElementById(rowId);
+    if (!row) return;
+
+    const qty = parseInt(row.querySelector(".t-item-qty").value) || 0;
+    const price = parseFloat(row.querySelector(".t-item-price").value) || 0;
+    const total = qty * price;
+
+    row.querySelector(".t-item-total").textContent = "₹" + total.toFixed(2);
+    calculateTreatmentTotal();
+}
+
+function calculateTreatmentTotal() {
+    let totalAmount = 0;
+    document.querySelectorAll(".treatment-item-row").forEach(row => {
+        const qty = parseInt(row.querySelector(".t-item-qty").value) || 0;
+        const price = parseFloat(row.querySelector(".t-item-price").value) || 0;
+        totalAmount += qty * price;
+    });
+
+    const totalInput = document.getElementById("t_amount");
+    if (totalInput) {
+        totalInput.value = totalAmount ? totalAmount.toFixed(2) : '';
+        calculatePendingAmount();
+    }
+}
 </script>
 <div id="patientModal" class="modal" style="display:none;">
 
@@ -3176,7 +3488,7 @@ window.addEventListener('click', () => {
 
   <div class="modal-content modal-lg">
 
-    <h3>Add Treatment</h3>
+    <h3 id="treatmentModalTitle">Add Treatment</h3>
 
     <div class="treatment-grid">
 
@@ -3189,35 +3501,44 @@ window.addEventListener('click', () => {
         <input type="hidden" id="t_patient_id_for_api">
       </div>
 
-      <div class="form-group">
-        <label for="t_title">Treatment Title</label>
+      <div class="form-row full-width">
+        <div class="form-group" style="flex: 2;">
+          <label for="t_title">Treatment Title</label>
+          <input
+            type="text"
+            id="t_title"
+            required
+          >
+        </div>
 
-        <input
-          type="text"
-          id="t_title"
-          required
-        >
+        <div class="form-group" style="flex: 1;">
+          <label for="t_date">Treatment Date</label>
+          <input
+            type="date"
+            id="t_date"
+            class="datepicker"
+            required
+          >
+        </div>
+
+        <div class="form-group" style="flex: 1;">
+          <label for="t_followup">Follow-up Date</label>
+          <input
+            type="date"
+            id="t_followup"
+            class="datepicker"
+          >
+        </div>
       </div>
 
-      <div class="form-group">
-        <label for="t_date">Treatment Date</label>
-
-        <input
-          type="date"
-          id="t_date"
-          class="datepicker"
-          required
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="t_followup">Follow-up Date</label>
-
-        <input
-          type="date"
-          id="t_followup"
-          class="datepicker"
-        >
+      <div class="form-group full-width" style="border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; background: #fafafa; margin-top: 10px; box-sizing: border-box;">
+        <label style="font-weight: 700; color: #374151; display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+            <span>Procedures & Services Done</span>
+            <button type="button" class="small-btn primary" onclick="addTreatmentRow()" style="font-size: 11px; padding: 4px 10px; margin: 0;"><i class="fa-solid fa-plus"></i> Add Item</button>
+        </label>
+        <div id="treatmentItemsContainer" style="display: flex; flex-direction: column; gap: 8px;">
+            <!-- Line items will be rendered here dynamically -->
+        </div>
       </div>
 
       <div class="form-group full-width">
@@ -3226,47 +3547,45 @@ window.addEventListener('click', () => {
         <textarea id="t_clinical_notes" placeholder="Enter diagnosis, procedure details, and prescriptions here..."></textarea>
       </div>
 
-      <div class="form-group">
-        <label for="t_amount">Total Amount</label>
+      <div class="form-row full-width">
+        <div class="form-group">
+          <label for="t_amount">Total Amount</label>
+          <input
+            type="number"
+            id="t_amount"
+            step="0.01"
+            oninput="calculatePendingAmount()"
+          >
+        </div>
 
-        <input
-          type="number"
-          id="t_amount"
-          step="0.01"
-          oninput="calculatePendingAmount()"
-        >
-      </div>
+        <div class="form-group">
+          <label for="t_amount_paid">Amount Paid</label>
+          <input
+            type="number"
+            id="t_amount_paid"
+            step="0.01"
+            oninput="calculatePendingAmount()"
+          >
+        </div>
 
-      <div class="form-group">
-        <label for="t_amount_paid">Amount Paid</label>
+        <div class="form-group">
+          <label for="t_amount_pending">Amount Pending</label>
+          <input
+            type="number"
+            id="t_amount_pending"
+            step="0.01"
+            readonly
+          >
+        </div>
 
-        <input
-          type="number"
-          id="t_amount_paid"
-          step="0.01"
-          oninput="calculatePendingAmount()"
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="t_amount_pending">Amount Pending</label>
-
-        <input
-          type="number"
-          id="t_amount_pending"
-          step="0.01"
-          readonly
-        >
-      </div>
-
-      <div class="form-group">
-        <label for="t_payment_status">Payment Status</label>
-
-        <select id="t_payment_status">
-          <option value="pending">Pending</option>
-          <option value="partial">Partial</option>
-          <option value="paid">Paid</option>
-        </select>
+        <div class="form-group">
+          <label for="t_payment_status">Payment Status</label>
+          <select id="t_payment_status">
+            <option value="pending">Pending</option>
+            <option value="partial">Partial</option>
+            <option value="paid">Paid</option>
+          </select>
+        </div>
       </div>
 
     </div>
@@ -3461,4 +3780,26 @@ window.addEventListener('click', () => {
   </div>
 
 </div>
+
+<div id="serviceModal" class="modal" style="display:none;">
+  <div class="modal-content">
+    <h3 id="serviceModalTitle">Add Procedure</h3>
+    
+    <div class="form-group">
+      <label for="s_name">Procedure Name</label>
+      <input type="text" id="s_name" placeholder="e.g. Root Canal Therapy (RCT)" required>
+    </div>
+
+    <div class="form-group">
+      <label for="s_price">Standard Price (₹)</label>
+      <input type="number" id="s_price" step="0.01" placeholder="e.g. 5000">
+    </div>
+
+    <div class="modal-actions">
+      <button class="small-btn" onclick="saveService()">Save</button>
+      <button class="small-btn" onclick="closeServiceModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
 <?php require 'includes/footer.php'; ?>

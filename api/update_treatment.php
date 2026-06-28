@@ -43,6 +43,27 @@ try {
         $_SESSION['clinic_id']
     ]);
 
+    // Delete existing line items
+    $pdo->prepare("DELETE FROM treatment_items WHERE treatment_id = ?")->execute([$id]);
+
+    // Insert updated line items if provided
+    $items_json = $_POST['items'] ?? '[]';
+    $items = json_decode($items_json, true);
+    if (is_array($items)) {
+        $stmtItem = $pdo->prepare("
+            INSERT INTO treatment_items (treatment_id, service_id, quantity, price_charged)
+            VALUES (?, ?, ?, ?)
+        ");
+        foreach ($items as $item) {
+            $service_id = $item['service_id'] ?? null;
+            $quantity = $item['quantity'] ?? 1;
+            $price_charged = $item['price_charged'] ?? 0;
+            if ($service_id) {
+                $stmtItem->execute([$id, $service_id, $quantity, $price_charged]);
+            }
+        }
+    }
+
     echo json_encode([
         'success' => true
     ]);

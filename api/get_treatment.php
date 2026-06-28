@@ -23,6 +23,16 @@ try {
     $treatment = $stmt->fetch();
 
     if ($treatment) {
+        // Fetch procedure line items associated with this treatment
+        $stmtItems = $pdo->prepare("
+            SELECT ti.*, s.name as service_name
+            FROM treatment_items ti
+            JOIN services s ON ti.service_id = s.id
+            WHERE ti.treatment_id = ?
+        ");
+        $stmtItems->execute([$_GET['id']]);
+        $treatment['items'] = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
+
         echo json_encode($treatment);
     } else {
         http_response_code(404);

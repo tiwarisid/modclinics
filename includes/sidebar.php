@@ -61,6 +61,11 @@ $isDoctor = ($_SESSION['role'] ?? 'doctor') === 'doctor';
         <i class="fa-regular fa-id-badge"></i>
         <span>Users</span>
     </div>
+
+    <div class="menu-item" data-section="services">
+        <i class="fa-solid fa-list-check"></i>
+        <span>Treatment Settings</span>
+    </div>
     <?php endif; ?>
 
     <a href="./auth/logout.php" class="menu-item logout-link">
