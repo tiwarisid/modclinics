@@ -16,7 +16,7 @@ try {
         a.*,
         p.full_name,
         p.phone,
-        p.email
+        p.address
     FROM appointments a
     JOIN patients p
         ON a.patient_id = p.id

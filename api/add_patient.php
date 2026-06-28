@@ -11,7 +11,7 @@ if (!isset($_SESSION['clinic_id'])) {
 
 $name  = trim($_POST['full_name'] ?? '');
 $phone = trim($_POST['phone'] ?? '');
-$email = trim($_POST['email'] ?? '');
+$address = trim($_POST['address'] ?? '');
 
 if (empty($name)) {
     echo json_encode(['success' => false]);
@@ -19,7 +19,7 @@ if (empty($name)) {
 }
 
 $stmt = $pdo->prepare("
-    INSERT INTO patients (clinic_id, full_name, phone, email)
+    INSERT INTO patients (clinic_id, full_name, phone, address)
     VALUES (?, ?, ?, ?)
 ");
 
@@ -27,7 +27,7 @@ $stmt->execute([
     $_SESSION['clinic_id'],
     $name,
     $phone,
-    $email ?: null
+    $address ?: null
 ]);
 
 echo json_encode(['success' => true]);

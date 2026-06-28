@@ -12,7 +12,7 @@ if (!isset($_SESSION['clinic_id'])) {
 $id    = $_POST['id'] ?? null;
 $name  = trim($_POST['full_name'] ?? '');
 $phone = trim($_POST['phone'] ?? '');
-$email = trim($_POST['email'] ?? '');
+$address = trim($_POST['address'] ?? '');
 
 if (!$id || empty($name)) {
     echo json_encode(['success' => false]);
@@ -21,14 +21,14 @@ if (!$id || empty($name)) {
 
 $stmt = $pdo->prepare("
     UPDATE patients
-    SET full_name = ?, phone = ?, email = ?
+    SET full_name = ?, phone = ?, address = ?
     WHERE id = ? AND clinic_id = ?
 ");
 
 $stmt->execute([
     $name,
     $phone,
-    $email ?: null,
+    $address ?: null,
     $id,
     $_SESSION['clinic_id']
 ]);

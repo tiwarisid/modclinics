@@ -39,7 +39,7 @@ try {
         $where .= " AND (
             full_name LIKE ?
             OR phone LIKE ?
-            OR email LIKE ?
+            OR address LIKE ?
         )";
 
         $like = "%{$search}%";
@@ -56,7 +56,7 @@ try {
     */
 
     $sql = "
-        SELECT id, full_name, phone, email
+        SELECT id, full_name, phone, address
         FROM patients
         $where
         ORDER BY id DESC

@@ -829,7 +829,7 @@ function renderPatients() {
                         <tr>
                             <th>Name</th>
                             <th>Phone</th>
-                            <th>Email</th>
+                            <th>Address</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -910,7 +910,7 @@ function loadPatients(page = 1) {
                 </td>
 
                 <td>
-                    ${escapeHtml(p.email || '-')}
+                    ${escapeHtml(p.address || '-')}
                 </td>
 
                 <td>
@@ -1040,7 +1040,7 @@ function openAddPatient() {
     document.getElementById("patientModalTitle").textContent = "Add Patient";
     document.getElementById("p_name").value = "";
     document.getElementById("p_phone").value = "";
-    document.getElementById("p_email").value = "";
+    document.getElementById("p_address").value = "";
 
     document.getElementById("patientModal").style.display = "flex";
 }
@@ -1063,7 +1063,7 @@ function editPatient(patient) {
     document.getElementById("patientModalTitle").textContent = "Edit Patient";
     document.getElementById("p_name").value = patient.full_name || "";
     document.getElementById("p_phone").value = patient.phone || "";
-    document.getElementById("p_email").value = patient.email || "";
+    document.getElementById("p_address").value = patient.address || "";
 
     document.getElementById("patientModal").style.display = "flex";
 }
@@ -1073,7 +1073,7 @@ function closePatientModal() {
 function savePatient() {
     const name = document.getElementById("p_name").value.trim();
     const phone = document.getElementById("p_phone").value.trim();
-    const email = document.getElementById("p_email").value.trim();
+    const address = document.getElementById("p_address").value.trim();
 
     if (!name) {
         alert("Name is required");
@@ -1083,7 +1083,7 @@ function savePatient() {
     const formData = new FormData();
     formData.append("full_name", name);
     formData.append("phone", phone);
-    formData.append("email", email);
+    formData.append("address", address);
 
     const url = editingPatientId 
         ? "api/update_patient.php" 
@@ -3024,8 +3024,8 @@ window.addEventListener('click', () => {
     </div>
 
     <div class="form-group">
-      <label for="p_email">Email Address</label>
-      <input type="email" id="p_email">
+      <label for="p_address">Address</label>
+      <input type="text" id="p_address">
     </div>
 
     <div class="modal-actions">
