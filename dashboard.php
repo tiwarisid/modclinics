@@ -1647,6 +1647,7 @@ function renderTreatments() {
                         <tr>
                             <th>Patient</th>
                             <th>Phone</th>
+                            <th>Date</th>
                             <th>Treatment</th>
                             <th>Clinical Notes</th>
                             <th>Payment</th>
@@ -1657,7 +1658,7 @@ function renderTreatments() {
 
                     <tbody id="treatmentsTableBody">
                         <tr>
-                            <td colspan="6">
+                            <td colspan="8">
                                 Loading...
                             </td>
                         </tr>
@@ -1690,7 +1691,7 @@ function loadTreatments(page = 1) {
 
     tbody.innerHTML = `
         <tr>
-            <td colspan="7" class="empty-state">
+            <td colspan="8" class="empty-state">
                 Loading...
             </td>
         </tr>
@@ -1708,7 +1709,7 @@ function loadTreatments(page = 1) {
 
             tbody.innerHTML = `
                 <tr>
-                    <td colspan="7" class="empty-state">
+                    <td colspan="8" class="empty-state">
                         No treatments found
                     </td>
                 </tr>
@@ -1726,6 +1727,10 @@ function loadTreatments(page = 1) {
                 </td>
                  <td>
                     ${escapeHtml(t.phone || '-')}
+                </td>
+
+                <td>
+                    ${formatDate(t.treatment_date)}
                 </td>
 
                 <td>
@@ -1830,6 +1835,12 @@ function openAddTreatment(patientId = null, patientName = '') {
     document.getElementById("t_payment_status").value = "pending";
     document.getElementById("t_followup").value = "";
 
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    document.getElementById("t_date").value = `${yyyy}-${mm}-${dd}`;
+
     document.getElementById("treatmentModal").style.display = "flex";
     
     initPickers();
@@ -1888,6 +1899,9 @@ function populateTreatmentForm(treatment) {
     document.getElementById("t_payment_status").value = treatment.payment_status || "pending";
     document.getElementById("t_followup").value = treatment.next_followup_date || "";
 
+    const tDate = treatment.treatment_date ? treatment.treatment_date.split(' ')[0] : '';
+    document.getElementById("t_date").value = tDate;
+
     document.getElementById("treatmentModal").style.display = "flex";
     initPickers();
 }
@@ -1920,6 +1934,9 @@ function saveTreatment() {
     const next_followup_date =
         document.getElementById("t_followup").value;
 
+    const treatment_date =
+        document.getElementById("t_date").value;
+
     if (!patient_id || !title) {
 
         showToast("Patient and title are required", "error");
@@ -1936,6 +1953,7 @@ function saveTreatment() {
     formData.append("amount_paid", amount_paid);
     formData.append("payment_status", payment_status);
     formData.append("next_followup_date", next_followup_date);
+    formData.append("treatment_date", treatment_date);
 
     const url = editingTreatmentId
         ? "api/update_treatment.php"
@@ -3081,6 +3099,17 @@ window.addEventListener('click', () => {
         <input
           type="text"
           id="t_title"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label for="t_date">Treatment Date</label>
+
+        <input
+          type="date"
+          id="t_date"
+          class="datepicker"
           required
         >
       </div>

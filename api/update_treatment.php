@@ -20,6 +20,7 @@ try {
     $stmt = $pdo->prepare("
         UPDATE treatments
         SET
+            treatment_date = ?,
             title = ?,
             clinical_notes = ?,
             amount = ?,
@@ -31,6 +32,7 @@ try {
     ");
 
     $stmt->execute([
+        !empty($_POST['treatment_date']) ? $_POST['treatment_date'] : date('Y-m-d H:i:s'),
         $_POST['title'] ?? '',
         $_POST['clinical_notes'] ?? '',
         $_POST['amount'] ?? 0,

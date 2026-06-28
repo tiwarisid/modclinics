@@ -43,6 +43,7 @@ try {
             SELECT
                 t.id,
                 t.patient_id,
+                t.treatment_date,
                 t.title,
                 t.clinical_notes,
                 t.amount,
@@ -81,6 +82,7 @@ try {
             SELECT
                 t.id,
                 t.patient_id,
+                t.treatment_date,
                 t.title,
                 t.clinical_notes,
                 t.amount,

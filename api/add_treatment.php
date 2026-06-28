@@ -21,6 +21,7 @@ try {
     $amount_paid = !empty($_POST['amount_paid']) ? $_POST['amount_paid'] : 0;
     $payment_status = $_POST['payment_status'] ?? 'pending';
     $next_followup_date = $_POST['next_followup_date'] ?? null;
+    $treatment_date = !empty($_POST['treatment_date']) ? $_POST['treatment_date'] : date('Y-m-d H:i:s');
 
     if (!$patient_id || !$title) {
         echo json_encode(['success' => false, 'error' => 'Patient and title are required']);
@@ -47,6 +48,7 @@ try {
         INSERT INTO treatments (
             clinic_id,
             patient_id,
+            treatment_date,
             title,
             clinical_notes,
             amount,
@@ -54,12 +56,13 @@ try {
             payment_status,
             next_followup_date
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     ");
 
     $stmt->execute([
         $_SESSION['clinic_id'],
         $patient_id,
+        $treatment_date,
         $title,
         $clinical_notes,
         $amount,
