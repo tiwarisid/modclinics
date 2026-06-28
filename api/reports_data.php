@@ -14,20 +14,45 @@ if (!isset($_SESSION['clinic_id']) || !isset($_SESSION['role']) || $_SESSION['ro
 
 try {
     $clinic_id = $_SESSION['clinic_id'];
+    
+    // Parse filters
+    $filter_type = $_GET['filter_type'] ?? 'year';
     $year = isset($_GET['year']) ? (int)$_GET['year'] : (int)date('Y');
+    $month = isset($_GET['month']) ? (int)$_GET['month'] : (int)date('n');
+    $start_date = $_GET['start_date'] ?? '';
+    $end_date = $_GET['end_date'] ?? '';
+
+    // Calculate datetime bounds
+    if ($filter_type === 'month') {
+        $startDate = sprintf("%04d-%02d-01 00:00:00", $year, $month);
+        $endDate = date("Y-m-t 23:59:59", strtotime($startDate));
+    } elseif ($filter_type === 'range') {
+        $startDate = !empty($start_date) ? "$start_date 00:00:00" : sprintf("%04d-01-01 00:00:00", $year);
+        $endDate = !empty($end_date) ? "$end_date 23:59:59" : sprintf("%04d-12-31 23:59:59", $year);
+    } else { // 'year'
+        $startDate = sprintf("%04d-01-01 00:00:00", $year);
+        $endDate = sprintf("%04d-12-31 23:59:59", $year);
+    }
+
+    $numDays = 0;
+    if ($filter_type === 'range') {
+        $diff = strtotime($endDate) - strtotime($startDate);
+        $numDays = round($diff / (60 * 60 * 24));
+    }
 
     $data = [];
     $data['year'] = $year;
+    $data['filter_type'] = $filter_type;
 
-    // 1. Financial KPIs (Yearly)
+    // 1. Financial KPIs (Filtered by treatment_date)
     $stmt = $pdo->prepare("
         SELECT 
             COALESCE(SUM(amount), 0) as total_billed,
             COALESCE(SUM(amount_paid), 0) as total_collected
         FROM treatments
-        WHERE clinic_id = ? AND YEAR(created_at) = ?
+        WHERE clinic_id = ? AND treatment_date BETWEEN ? AND ?
     ");
-    $stmt->execute([$clinic_id, $year]);
+    $stmt->execute([$clinic_id, $startDate, $endDate]);
     $kpis = $stmt->fetch(PDO::FETCH_ASSOC);
     
     $data['financials'] = [
@@ -36,32 +61,80 @@ try {
         'total_pending' => floatval($kpis['total_billed']) - floatval($kpis['total_collected'])
     ];
 
-    // 2. Monthly Trend (Yearly)
-    $stmt = $pdo->prepare("
-        SELECT 
-            MONTH(created_at) as month_num,
-            COALESCE(SUM(amount), 0) as billed,
-            COALESCE(SUM(amount_paid), 0) as collected
-        FROM treatments
-        WHERE clinic_id = ? AND YEAR(created_at) = ?
-        GROUP BY MONTH(created_at)
-        ORDER BY month_num ASC
-    ");
-    $stmt->execute([$clinic_id, $year]);
-    $monthly_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // 2. Financial Trend (Dynamic based on filter type)
+    $trend_labels = [];
+    $trend_billed = [];
+    $trend_collected = [];
 
-    // Initialize 12 months array
-    $monthly_trend = array_fill(1, 12, ['billed' => 0.0, 'collected' => 0.0]);
-    foreach ($monthly_rows as $row) {
-        $monthly_trend[(int)$row['month_num']] = [
-            'billed' => floatval($row['billed']),
-            'collected' => floatval($row['collected'])
-        ];
+    if ($filter_type === 'month' || ($filter_type === 'range' && $numDays <= 31)) {
+        // Group by day
+        $stmt = $pdo->prepare("
+            SELECT 
+                DATE(treatment_date) as date_val,
+                COALESCE(SUM(amount), 0) as billed,
+                COALESCE(SUM(amount_paid), 0) as collected
+            FROM treatments
+            WHERE clinic_id = ? AND treatment_date BETWEEN ? AND ?
+            GROUP BY DATE(treatment_date)
+            ORDER BY date_val ASC
+        ");
+        $stmt->execute([$clinic_id, $startDate, $endDate]);
+        $trend_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $dbMap = [];
+        foreach ($trend_rows as $row) {
+            $dbMap[$row['date_val']] = $row;
+        }
+
+        $current = strtotime(date('Y-m-d', strtotime($startDate)));
+        $end = strtotime(date('Y-m-d', strtotime($endDate)));
+
+        while ($current <= $end) {
+            $dateStr = date('Y-m-d', $current);
+            $trend_labels[] = date('d M', $current);
+            $trend_billed[] = floatval($dbMap[$dateStr]['billed'] ?? 0);
+            $trend_collected[] = floatval($dbMap[$dateStr]['collected'] ?? 0);
+            $current = strtotime("+1 day", $current);
+        }
+    } else {
+        // Group by month
+        $stmt = $pdo->prepare("
+            SELECT 
+                DATE_FORMAT(treatment_date, '%Y-%m') as month_val,
+                COALESCE(SUM(amount), 0) as billed,
+                COALESCE(SUM(amount_paid), 0) as collected
+            FROM treatments
+            WHERE clinic_id = ? AND treatment_date BETWEEN ? AND ?
+            GROUP BY DATE_FORMAT(treatment_date, '%Y-%m')
+            ORDER BY month_val ASC
+        ");
+        $stmt->execute([$clinic_id, $startDate, $endDate]);
+        $trend_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $dbMap = [];
+        foreach ($trend_rows as $row) {
+            $dbMap[$row['month_val']] = $row;
+        }
+
+        $current = strtotime(date('Y-m-01', strtotime($startDate)));
+        $end = strtotime(date('Y-m-01', strtotime($endDate)));
+
+        while ($current <= $end) {
+            $monthStr = date('Y-m', $current);
+            $trend_labels[] = date('M Y', $current);
+            $trend_billed[] = floatval($dbMap[$monthStr]['billed'] ?? 0);
+            $trend_collected[] = floatval($dbMap[$monthStr]['collected'] ?? 0);
+            $current = strtotime("+1 month", $current);
+        }
     }
-    // Re-index to 0-based for JS compatibility
-    $data['monthly_trend'] = array_values($monthly_trend);
 
-    // 3. Treatment Popularity (Yearly)
+    $data['monthly_trend'] = [
+        'labels' => $trend_labels,
+        'billed' => $trend_billed,
+        'collected' => $trend_collected
+    ];
+
+    // 3. Treatment Popularity (Filtered by treatment_date)
     $stmt = $pdo->prepare("
         SELECT 
             title,
@@ -69,12 +142,12 @@ try {
             COALESCE(SUM(amount), 0) as total_revenue,
             COALESCE(AVG(amount), 0) as avg_cost
         FROM treatments
-        WHERE clinic_id = ? AND YEAR(created_at) = ?
+        WHERE clinic_id = ? AND treatment_date BETWEEN ? AND ?
         GROUP BY title
         ORDER BY count DESC, total_revenue DESC
         LIMIT 10
     ");
-    $stmt->execute([$clinic_id, $year]);
+    $stmt->execute([$clinic_id, $startDate, $endDate]);
     $treatments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($treatments as &$t) {
         $t['count'] = (int)$t['count'];
@@ -122,35 +195,83 @@ try {
     }
     $data['demographics']['age_group'] = $ages;
 
-    // 5. Patient Growth (Monthly for selected year)
-    $stmt = $pdo->prepare("
-        SELECT 
-            MONTH(created_at) as month_num,
-            COUNT(*) as count
-        FROM patients
-        WHERE clinic_id = ? AND YEAR(created_at) = ?
-        GROUP BY MONTH(created_at)
-        ORDER BY month_num ASC
-    ");
-    $stmt->execute([$clinic_id, $year]);
-    $patient_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // 5. Patient Growth (Dynamic based on filter_type)
+    $growth_labels = [];
+    $growth_count = [];
 
-    $patient_growth = array_fill(1, 12, 0);
-    foreach ($patient_rows as $row) {
-        $patient_growth[(int)$row['month_num']] = (int)$row['count'];
+    if ($filter_type === 'month' || ($filter_type === 'range' && $numDays <= 31)) {
+        // Group by day
+        $stmt = $pdo->prepare("
+            SELECT 
+                DATE(created_at) as date_val,
+                COUNT(*) as count
+            FROM patients
+            WHERE clinic_id = ? AND created_at BETWEEN ? AND ?
+            GROUP BY DATE(created_at)
+            ORDER BY date_val ASC
+        ");
+        $stmt->execute([$clinic_id, $startDate, $endDate]);
+        $growth_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $dbMap = [];
+        foreach ($growth_rows as $row) {
+            $dbMap[$row['date_val']] = (int)$row['count'];
+        }
+
+        $current = strtotime(date('Y-m-d', strtotime($startDate)));
+        $end = strtotime(date('Y-m-d', strtotime($endDate)));
+
+        while ($current <= $end) {
+            $dateStr = date('Y-m-d', $current);
+            $growth_labels[] = date('d M', $current);
+            $growth_count[] = $dbMap[$dateStr] ?? 0;
+            $current = strtotime("+1 day", $current);
+        }
+    } else {
+        // Group by month
+        $stmt = $pdo->prepare("
+            SELECT 
+                DATE_FORMAT(created_at, '%Y-%m') as month_val,
+                COUNT(*) as count
+            FROM patients
+            WHERE clinic_id = ? AND created_at BETWEEN ? AND ?
+            GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+            ORDER BY month_val ASC
+        ");
+        $stmt->execute([$clinic_id, $startDate, $endDate]);
+        $growth_rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        $dbMap = [];
+        foreach ($growth_rows as $row) {
+            $dbMap[$row['month_val']] = (int)$row['count'];
+        }
+
+        $current = strtotime(date('Y-m-01', strtotime($startDate)));
+        $end = strtotime(date('Y-m-01', strtotime($endDate)));
+
+        while ($current <= $end) {
+            $monthStr = date('Y-m', $current);
+            $growth_labels[] = date('M Y', $current);
+            $growth_count[] = $dbMap[$monthStr] ?? 0;
+            $current = strtotime("+1 month", $current);
+        }
     }
-    $data['patient_growth'] = array_values($patient_growth);
 
-    // 6. Appointment Performance (Yearly)
+    $data['patient_growth'] = [
+        'labels' => $growth_labels,
+        'counts' => $growth_count
+    ];
+
+    // 6. Appointment Performance (Filtered by date bounds)
     $stmt = $pdo->prepare("
         SELECT 
             status,
             COUNT(*) as count
         FROM appointments
-        WHERE clinic_id = ? AND YEAR(appointment_datetime) = ?
+        WHERE clinic_id = ? AND appointment_datetime BETWEEN ? AND ?
         GROUP BY status
     ");
-    $stmt->execute([$clinic_id, $year]);
+    $stmt->execute([$clinic_id, $startDate, $endDate]);
     $appointments = $stmt->fetchAll(PDO::FETCH_ASSOC);
     foreach ($appointments as &$appt) {
         $appt['count'] = (int)$appt['count'];

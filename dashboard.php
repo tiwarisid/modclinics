@@ -445,7 +445,15 @@
     let editingUserId = null;
     let currentTodayApptPage = 1;
     let currentApptPage = 1;
+    let reportFilterType = 'year';
     let currentReportYear = new Date().getFullYear();
+    let currentReportMonth = new Date().getMonth() + 1;
+    const todayObj = new Date();
+    const yyyy = todayObj.getFullYear();
+    const mm = String(todayObj.getMonth() + 1).padStart(2, '0');
+    const dd = String(todayObj.getDate()).padStart(2, '0');
+    let currentReportStartDate = `${yyyy}-${mm}-01`;
+    let currentReportEndDate = `${yyyy}-${mm}-${dd}`;
     const reportsCharts = {};
     let currentTreatmentPage = 1;
     const appointmentsPerPage = 10;
@@ -2485,13 +2493,49 @@ function renderReports() {
                     <h2>Clinic Reports & Analytics</h2>
                     <p class="dashboard-subtitle">Financial performance, treatment trends, and patient demographics</p>
                 </div>
-                <div style="display: flex; gap: 12px; align-items: center;">
-                    <label for="reportsYearSelect" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Select Year:</label>
-                    <select id="reportsYearSelect" onchange="changeReportsYear(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px;">
-                        <option value="2026" ${currentReportYear == 2026 ? 'selected' : ''}>2026</option>
-                        <option value="2025" ${currentReportYear == 2025 ? 'selected' : ''}>2025</option>
-                        <option value="2024" ${currentReportYear == 2024 ? 'selected' : ''}>2024</option>
+                <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                    <label for="reportsFilterTypeSelect" style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Filter By:</label>
+                    <select id="reportsFilterTypeSelect" onchange="handleReportsFilterTypeChange(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;">
+                        <option value="year" ${reportFilterType === 'year' ? 'selected' : ''}>Yearly</option>
+                        <option value="month" ${reportFilterType === 'month' ? 'selected' : ''}>Monthly</option>
+                        <option value="range" ${reportFilterType === 'range' ? 'selected' : ''}>Date Range</option>
                     </select>
+                    
+                    <div id="reportsYearContainer" style="display: ${reportFilterType === 'year' ? 'flex' : 'none'}; gap: 12px; align-items: center;">
+                        <select id="reportsYearSelect" onchange="changeReportsYear(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;">
+                            <option value="2026" ${currentReportYear == 2026 ? 'selected' : ''}>2026</option>
+                            <option value="2025" ${currentReportYear == 2025 ? 'selected' : ''}>2025</option>
+                            <option value="2024" ${currentReportYear == 2024 ? 'selected' : ''}>2024</option>
+                        </select>
+                    </div>
+                    
+                    <div id="reportsMonthContainer" style="display: ${reportFilterType === 'month' ? 'flex' : 'none'}; gap: 12px; align-items: center;">
+                        <select id="reportsMonthSelect" onchange="changeReportsMonth(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;">
+                            <option value="1" ${currentReportMonth == 1 ? 'selected' : ''}>January</option>
+                            <option value="2" ${currentReportMonth == 2 ? 'selected' : ''}>February</option>
+                            <option value="3" ${currentReportMonth == 3 ? 'selected' : ''}>March</option>
+                            <option value="4" ${currentReportMonth == 4 ? 'selected' : ''}>April</option>
+                            <option value="5" ${currentReportMonth == 5 ? 'selected' : ''}>May</option>
+                            <option value="6" ${currentReportMonth == 6 ? 'selected' : ''}>June</option>
+                            <option value="7" ${currentReportMonth == 7 ? 'selected' : ''}>July</option>
+                            <option value="8" ${currentReportMonth == 8 ? 'selected' : ''}>August</option>
+                            <option value="9" ${currentReportMonth == 9 ? 'selected' : ''}>September</option>
+                            <option value="10" ${currentReportMonth == 10 ? 'selected' : ''}>October</option>
+                            <option value="11" ${currentReportMonth == 11 ? 'selected' : ''}>November</option>
+                            <option value="12" ${currentReportMonth == 12 ? 'selected' : ''}>December</option>
+                        </select>
+                        <select id="reportsMonthYearSelect" onchange="changeReportsYear(this.value)" style="padding: 8px 16px; font-size: 13px; border-radius: 8px; font-weight: 500;">
+                            <option value="2026" ${currentReportYear == 2026 ? 'selected' : ''}>2026</option>
+                            <option value="2025" ${currentReportYear == 2025 ? 'selected' : ''}>2025</option>
+                            <option value="2024" ${currentReportYear == 2024 ? 'selected' : ''}>2024</option>
+                        </select>
+                    </div>
+
+                    <div id="reportsRangeContainer" style="display: ${reportFilterType === 'range' ? 'flex' : 'none'}; gap: 8px; align-items: center;">
+                        <input type="date" id="reportsStartDate" value="${currentReportStartDate}" onchange="changeReportsStartDate(this.value)" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: 1px solid #ddd; height: 35px;">
+                        <span style="font-size: 12px; font-weight: 500; color: var(--text-secondary);">to</span>
+                        <input type="date" id="reportsEndDate" value="${currentReportEndDate}" onchange="changeReportsEndDate(this.value)" style="padding: 8px 12px; font-size: 13px; border-radius: 8px; border: 1px solid #ddd; height: 35px;">
+                    </div>
                 </div>
             </div>
 
@@ -2659,9 +2703,52 @@ function loadChartJS() {
     });
 }
 
+function handleReportsFilterTypeChange(type) {
+    reportFilterType = type;
+    document.getElementById('reportsYearContainer').style.display = (type === 'year') ? 'flex' : 'none';
+    document.getElementById('reportsMonthContainer').style.display = (type === 'month') ? 'flex' : 'none';
+    document.getElementById('reportsRangeContainer').style.display = (type === 'range') ? 'flex' : 'none';
+    loadReportsData();
+}
+
 function changeReportsYear(year) {
     currentReportYear = year;
+    const mySelect = document.getElementById('reportsMonthYearSelect');
+    if (mySelect) mySelect.value = year;
+    const ySelect = document.getElementById('reportsYearSelect');
+    if (ySelect) ySelect.value = year;
     loadReportsData();
+}
+
+function changeReportsMonth(month) {
+    currentReportMonth = month;
+    loadReportsData();
+}
+
+function changeReportsStartDate(date) {
+    currentReportStartDate = date;
+    if (currentReportEndDate) {
+        loadReportsData();
+    }
+}
+
+function changeReportsEndDate(date) {
+    currentReportEndDate = date;
+    if (currentReportStartDate) {
+        loadReportsData();
+    }
+}
+
+function getReportsFilterLabel() {
+    if (reportFilterType === 'year') {
+        return currentReportYear;
+    } else if (reportFilterType === 'month') {
+        const monthNames = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        return monthNames[currentReportMonth - 1] + " " + currentReportYear;
+    } else if (reportFilterType === 'range') {
+        return `${currentReportStartDate} to ${currentReportEndDate}`;
+    }
+    return '';
 }
 
 function switchReportsTab(tabName) {
@@ -2686,7 +2773,16 @@ function loadReportsData() {
     if (reportsCharts.chart2) { reportsCharts.chart2.destroy(); reportsCharts.chart2 = null; }
     if (reportsCharts.chart3) { reportsCharts.chart3.destroy(); reportsCharts.chart3 = null; }
 
-    fetch(`api/reports_data.php?year=${currentReportYear}`)
+    let url = `api/reports_data.php?filter_type=${reportFilterType}`;
+    if (reportFilterType === 'year') {
+        url += `&year=${currentReportYear}`;
+    } else if (reportFilterType === 'month') {
+        url += `&year=${currentReportYear}&month=${currentReportMonth}`;
+    } else if (reportFilterType === 'range') {
+        url += `&start_date=${currentReportStartDate}&end_date=${currentReportEndDate}`;
+    }
+
+    fetch(url)
         .then(res => res.json())
         .then(data => {
             if (data.error) {
@@ -2747,7 +2843,7 @@ function loadReportsData() {
                     </tr>
                 `).join('');
             } else {
-                treatmentsBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #6b7280; padding: 20px;">No treatments recorded in ${currentReportYear}</td></tr>`;
+                treatmentsBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: #6b7280; padding: 20px;">No treatments recorded in ${getReportsFilterLabel()}</td></tr>`;
             }
 
             // 4. Render Appointments summary list
@@ -2785,20 +2881,20 @@ function loadReportsData() {
                 });
                 apptsList.innerHTML = html;
             } else {
-                apptsList.innerHTML = `<div style="text-align: center; color: #6b7280;">No appointments recorded in ${currentReportYear}</div>`;
+                apptsList.innerHTML = `<div style="text-align: center; color: #6b7280;">No appointments recorded in ${getReportsFilterLabel()}</div>`;
             }
 
             // 5. Render Charts
             // Chart 1: Financial Monthly Trend (Billed vs Collected)
-            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-            const billedData = data.monthly_trend.map(m => m.billed);
-            const collectedData = data.monthly_trend.map(m => m.collected);
+            const trendLabels = data.monthly_trend.labels;
+            const billedData = data.monthly_trend.billed;
+            const collectedData = data.monthly_trend.collected;
 
             const ctx1 = document.getElementById('chartFinancialTrend').getContext('2d');
             reportsCharts.chart1 = new Chart(ctx1, {
                 type: 'bar',
                 data: {
-                    labels: months,
+                    labels: trendLabels,
                     datasets: [
                         {
                             label: 'Billed',
@@ -2866,10 +2962,10 @@ function loadReportsData() {
             reportsCharts.chart3 = new Chart(ctx3, {
                 type: 'line',
                 data: {
-                    labels: months,
+                    labels: data.patient_growth.labels,
                     datasets: [{
                         label: 'New Patients',
-                        data: data.patient_growth,
+                        data: data.patient_growth.counts,
                         borderColor: '#10b981',
                         backgroundColor: 'rgba(16, 185, 129, 0.1)',
                         fill: true,
