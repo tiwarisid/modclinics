@@ -139,7 +139,7 @@ try {
         SELECT title, SUM(count) as count, SUM(total_revenue) as total_revenue, AVG(avg_cost) as avg_cost
         FROM (
             SELECT 
-                s.name as title,
+                CONVERT(s.name USING utf8mb4) COLLATE utf8mb4_general_ci as title,
                 SUM(ti.quantity) as count,
                 SUM(ti.quantity * ti.price_charged) as total_revenue,
                 AVG(ti.price_charged) as avg_cost
@@ -152,7 +152,7 @@ try {
             UNION ALL
             
             SELECT 
-                t.title as title,
+                CONVERT(t.title USING utf8mb4) COLLATE utf8mb4_general_ci as title,
                 COUNT(*) as count,
                 SUM(t.amount) as total_revenue,
                 AVG(t.amount) as avg_cost
